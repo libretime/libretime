@@ -19,7 +19,14 @@ jobs:
 
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.15"
+          # Pinned; do not bump with actions updates. On python 3.15
+          # pylint's --jobs>1 path pickles the linter through dill, which
+          # still reads the removed code.co_lnotab attribute - lint/test
+          # jobs crash before checking a file. Track record: #3376 (bump,
+          # reverted), #3390 (re-pin), #3394/#3410 (automerged re-bumps
+          # while the fix #3405 waited for review). The rule in
+          # .github/renovate.json ends this.
+          python-version: "3.14"
 
       - uses: actions/cache@v6
         with:
@@ -36,6 +43,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.15"
+          # Pinned; see note above and .github/renovate.json (#3405).
+          python-version: "3.14"
       - run: make all
         working-directory: tools
