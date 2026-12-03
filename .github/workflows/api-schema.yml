@@ -27,7 +27,9 @@ jobs:
 
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.15"
+          # Pinned; 3.15 breaks pylint --jobs>1 (dill/co_lnotab). See
+          # .github/renovate.json and #3405.
+          python-version: "3.14"
 
       - uses: actions/cache@v6
         with:
