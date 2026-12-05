@@ -23,6 +23,12 @@ tools/pr-review/pr clean 3178     # down -v + worktree + branch gone
 - **Worktree per PR** at `../libretime-pr-<N>` — same convention as the
   fix branches; source-edit mounts in the dev compose apply to the PR's
   code, so `docker compose restart api` picks up local tweaks mid-review.
+- **`!override` on ports is load-bearing**: docker compose *appends* list
+  values across `-f` files, so without the tag the dev override's fixed
+  ports (5672, 1234, …) stay bound alongside the per-PR window — the
+  first stack up wins the raw port and the second review refuses to
+  start. Found by exactly this tool trying to run #3178 and #3230 side
+  by side.
 - **Concurrent reviews are safe**: each PR gets its own compose project
   (`lr-pr-<N>`) and a host-port window `10000 + (N%200)*16 … +11`, so
   #3402 and #3178 can run side by side (nice for A/B: reproduce a bug on
