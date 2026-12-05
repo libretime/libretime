@@ -97,7 +97,11 @@ class LiquidsoapClient:
     def queues_remove(self, *queues: int) -> None:
         with self._lock, self.conn:
             for queue_id in queues:
-                self.conn.write(f"queues.s{queue_id}_skip")
+                # Built-in request.queue command: drops all pending requests
+                # in the slot and skips the active one. The template-registered
+                # queues.sN_skip only wraps source.skip, which leaves anything
+                # queued behind the active request in place (#3415).
+                self.conn.write(f"s{queue_id}.flush_and_skip")
                 self.conn.read()  # Flush
 
     def queue_push(self, queue_id: int, entry: str, show_name: str) -> None:
