@@ -42,7 +42,7 @@ def test_analyze_playability_bitrot():
 def test_analyze_playability_truncated():
     # cut stream: decodes its remaining bytes without any error, so the
     # declared duration from the surviving header is what gives it away
-    with pytest.raises(UnplayableFileError):
+    with pytest.raises(UnplayableFileError, match="incomplete"):
         analyze_playability(str(FILE_INVALID_TRUNCATED), {"length_seconds": 15.0})
 
 

@@ -45,7 +45,10 @@ def analyze_playability(filename: str, metadata: dict[str, Any]):
         )
     except CalledProcessError as exception:
         logger.warning(exception)
-        raise UnplayableFileError() from exception
+        raise UnplayableFileError(
+            "the file has damaged sections that could not be read "
+            "— please re-upload it, or convert it to a fresh file first"
+        ) from exception
 
     except OSError as exception:  # ffmpeg was not found
         logger.warning("Failed to run: %s. Is ffmpeg installed?", exception)
@@ -62,6 +65,10 @@ def analyze_playability(filename: str, metadata: dict[str, Any]):
                 decoded,
                 declared,
             )
-            raise UnplayableFileError("file appears to be truncated")
+            raise UnplayableFileError(
+                f"the file seems incomplete: only about {decoded:.0f} seconds "
+                f"of audio can be played, though it says it is "
+                f"{declared:.0f} seconds long — please re-upload it"
+            )
 
     return metadata
