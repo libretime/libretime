@@ -1,4 +1,8 @@
 bandit>=1.7.4,<2
+# Temporary pin for python 3.15: dill 0.4.1 crashes pylint --jobs there
+# (co_lnotab removed in 3.15); fix is merged upstream, dill 0.4.2 unreleased.
+# Remove this line once dill >= 0.4.2 is released (uqfoundation/dill#814).
+dill @ https://github.com/uqfoundation/dill/archive/c24b1d418f7995ead447c9ea61774c354e6345f7.tar.gz ; python_version >= '3.15'
 black>=23.1.0,<27
 flake8>=6.0.0,<8
 isort>=5.12.0,<10
