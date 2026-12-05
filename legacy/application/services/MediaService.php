@@ -63,7 +63,7 @@ class Application_Service_MediaService
      * @throws Exception
      * @throws LibreTimeFileNotFoundException
      */
-    public static function streamFileDownload($fileId, $inline = false)
+    public static function streamFileDownload($fileId, $inline = false): void
     {
         $media = Application_Model_StoredFile::RecallById($fileId);
         if ($media == null) {
@@ -133,7 +133,7 @@ class Application_Service_MediaService
      * @return bool true if there are any files stuck pending,
      *              otherwise false
      */
-    public static function areFilesStuckInPending()
+    public static function areFilesStuckInPending(): bool
     {
         $oneHourAgo = gmdate(DEFAULT_TIMESTAMP_FORMAT, intval(microtime(true)) - self::PENDING_FILE_TIMEOUT_SECONDS);
         self::$_pendingFiles = CcFilesQuery::create()
@@ -147,7 +147,7 @@ class Application_Service_MediaService
     /**
      * Clean up stuck imports by changing their import status to Failed.
      */
-    public static function clearStuckPendingImports()
+    public static function clearStuckPendingImports(): void
     {
         foreach (self::$_pendingFiles as $file) {
             // @var $file CcFiles

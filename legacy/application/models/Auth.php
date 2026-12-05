@@ -4,7 +4,7 @@ class Application_Model_Auth
 {
     public const TOKEN_LIFETIME = 'P2D'; // DateInterval syntax
 
-    private function generateToken($action, $user_id)
+    private function generateToken($action, $user_id): string
     {
         $salt = md5('pro');
         $token = self::generateRandomString();
@@ -21,7 +21,7 @@ class Application_Model_Auth
         return $token;
     }
 
-    public function sendPasswordRestoreLink($user, $view)
+    public function sendPasswordRestoreLink($user, $view): string
     {
         $public_url = Config::getPublicUrl();
 
@@ -46,7 +46,7 @@ class Application_Model_Auth
         return Application_Model_Email::send($subject, $message, $user->getDbEmail());
     }
 
-    public function invalidateTokens($user, $action)
+    public function invalidateTokens($user, $action): void
     {
         CcSubjsTokenQuery::create()
             ->filterByDbAction($action)
@@ -54,7 +54,7 @@ class Application_Model_Auth
             ->delete();
     }
 
-    public function checkToken($user_id, $token, $action)
+    public function checkToken($user_id, $token, $action): bool
     {
         $salt = md5('pro');
 
@@ -123,10 +123,8 @@ class Application_Model_Auth
      *
      * @param int    $length
      * @param string $allowed_chars
-     *
-     * @return string
      */
-    final public function generateRandomString($length = 12, $allowed_chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789')
+    final public function generateRandomString($length = 12, $allowed_chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'): string
     {
         $string = '';
         for ($i = 0; $i < $length; ++$i) {
@@ -142,7 +140,7 @@ class Application_Model_Auth
      *
      * @param Zend_Auth $auth get this with Zend_Auth::getInstance()
      */
-    public static function pinSessionToClient($auth)
+    public static function pinSessionToClient($auth): void
     {
         $auth->setStorage(new Zend_Auth_Storage_Session('libretime'));
     }

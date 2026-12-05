@@ -3,6 +3,7 @@
 use Rector\Config\RectorConfig;
 use Rector\Php82\Rector\Encapsed\VariableInStringInterpolationFixerRector;
 use Rector\Php82\Rector\FuncCall\Utf8DecodeEncodeToMbConvertEncodingRector;
+use Rector\Set\ValueObject\SetList;
 use Rector\ValueObject\PhpVersion;
 
 return RectorConfig::configure()
@@ -14,6 +15,8 @@ return RectorConfig::configure()
         __DIR__ . '/tests',
     ])
     ->withSkip([
+        __DIR__ . '/application/configs/airtime-conf-production.php',
+        __DIR__ . '/application/configs/airtime-conf.php',
         __DIR__ . '/application/configs/conf.php',
         __DIR__ . '/application/models/airtime/map',
         __DIR__ . '/application/models/airtime/om',
@@ -23,6 +26,13 @@ return RectorConfig::configure()
     ->withBootstrapFiles([__DIR__ . '/vendor/autoload.php'])
     ->withFileExtensions(['php', 'phtml'])
     ->withPhpVersion(PhpVersion::PHP_82)
+    ->withPhpLevel(13)
+    ->withCodeQualityLevel(9)
+    ->withDeadCodeLevel(0)
+    ->withTypeCoverageLevel(24)
+    ->withSets([
+        SetList::TYPE_DECLARATION_DOCBLOCKS,
+    ])
     ->withRules([
         VariableInStringInterpolationFixerRector::class,
         Utf8DecodeEncodeToMbConvertEncodingRector::class,

@@ -1,11 +1,12 @@
 import logging
 import socket
+from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
 from random import randint
 from subprocess import PIPE, STDOUT, Popen
 from time import monotonic, sleep
-from typing import Generator, Protocol
+from typing import Protocol
 
 import pytest
 from libretime_shared.logging import setup_logger
@@ -18,7 +19,7 @@ setup_logger("debug")
 
 
 LIQ_SCRIPT = """
-set("log.file", false)
+settings.log.file.set(false)
 {settings}
 
 var1 = interactive.string("var1", "default")
@@ -27,13 +28,13 @@ output.dummy(blank(id="safe_blank"))
 """
 
 LIQ_TELNET_SETTINGS = """
-set("server.telnet", true)
-set("server.telnet.port", {telnet_port})
+settings.server.telnet.set(true)
+settings.server.telnet.port.set({telnet_port})
 """
 
 LIQ_SOCKET_SETTINGS = """
-set("server.socket", true)
-set("server.socket.path", "{socket_path}")
+settings.server.socket.set(true)
+settings.server.socket.path.set("{socket_path}")
 """
 
 

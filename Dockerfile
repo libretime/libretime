@@ -2,7 +2,7 @@ ARG LIBRETIME_VERSION
 #======================================================================================#
 # Python Builder                                                                       #
 #======================================================================================#
-FROM python:3.10-slim-bookworm AS python-builder
+FROM python:3.11-slim-bookworm AS python-builder
 
 WORKDIR /build
 
@@ -18,7 +18,7 @@ RUN pip wheel --wheel-dir . --no-deps .
 #======================================================================================#
 # Python base                                                                          #
 #======================================================================================#
-FROM python:3.10-slim-bookworm AS python-base
+FROM python:3.11-slim-bookworm AS python-base
 
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
@@ -279,6 +279,8 @@ FROM nginx AS libretime-nginx
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 
 COPY --from=libretime-legacy /var/www/html /var/www/html
+
+VOLUME /var/lib/nginx/cache
 
 ARG LIBRETIME_VERSION
 ENV LIBRETIME_VERSION=$LIBRETIME_VERSION

@@ -19,7 +19,7 @@ setup(
         "libretime_api": ["legacy/migrations/sql/*.sql"],
     },
     include_package_data=True,
-    python_requires=">=3.8",
+    python_requires=">=3.11",
     entry_points={
         "console_scripts": [
             "libretime-api=libretime_api.manage:main",
@@ -28,13 +28,13 @@ setup(
     },
     install_requires=[
         "django-celery-results>=2.4.0,<2.7",
-        "django-cors-headers>=3.14.0,<4.5",
-        "django-filter>=2.4.0,<24.4",
-        "django>=4.2.0,<4.3",
-        "djangorestframework>=3.14.0,<3.16",
+        "django-cors-headers>=3.14.0,<4.10",
+        "django-filter>=2.4.0,<26.2",
+        "django>=5.2.0,<6",
+        "djangorestframework>=3.17.2,<3.19",
         "drf-spectacular>=0.22.1,<0.31",
         # Worker
-        "celery>=5.5.0,<5.7",
+        "celery>=5.7.0,<5.8",
         "mutagen>=1.45.1,<1.49",
         "requests>=2.32.2,<2.35",
     ],
@@ -42,7 +42,7 @@ setup(
         "prod": [
             "gunicorn>=22.0.0,<26.3",
             "psycopg[c]>=3.1.8,<3.4",
-            "uvicorn[standard]>=0.17.6,<0.54.0",
+            "uvicorn[standard]>=0.17.6,<0.55.0",
         ],
         "dev": [
             "django-coverage-plugin>=3.0.0,<4",
@@ -55,7 +55,7 @@ setup(
             "requests-mock>=1.10.0,<2",
         ],
         "sentry": [
-            "sentry-sdk[django]>=1.15.0,<2",
+            "sentry-sdk[django]>=1.15.0,<3",
         ],
     },
 )
