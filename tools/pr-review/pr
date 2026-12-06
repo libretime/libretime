@@ -171,12 +171,17 @@ case "${1:-}" in
         ghcr.io/libretime/libretime-dev:bookworm make test )
     ;;
   push)
-    n=${2:?usage: pr push <num>}
-    b=$(git -C "$(wt "$n")" branch --show-current)
-    echo "worktree: $(wt "$n")"
+    n=${2:?usage: pr push <num|tools-branch-name>}
+    # accept harness worktrees (pr-N) and named branches: "review" -> the
+    # tools/pr-review branch in its own worktree
+    if [ "$n" = "review" ] || [ "$n" = "tools" ]; then n="tools/pr-review"; fi
+    dir="$(dirname "$ROOT")/libretime-${n##*/}"
+    [ -d "$(wt "$n")" ] && dir="$(wt "$n")"
+    [ -d "$dir" ] || { echo "no worktree for $n"; exit 1; }
+    b=$(git -C "$dir" branch --show-current)
+    echo "worktree: $dir"
     echo "branch:   $b"
-    [ "$b" = "pr-${n}" ] || echo "NOTE: branch is $b, not the harness default pr-${n}"
-    git -C "$(wt "$n")" push robbt "$b" ${@:3}
+    git -C "$dir" push robbt "$b" ${@:3}
     ;;
   hooks)
     n=${2:?usage: pr hooks <num>}
