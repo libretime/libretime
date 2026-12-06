@@ -9,6 +9,7 @@
 #   pr setup <num>    one-time: legacy build, api migrate, create superuser
 #   pr test  <num> <component>   run a component's CI test suite (api|playout|analyzer|shared)
 #   pr hooks <num>    run the repo's pre-commit hooks over the PR diff (CI-identical gates)
+#   pr push  <num>    push THIS worktree's branch to the robbt fork (name resolved, not typed)
 #   pr ui    <num>    print the URLs for this review
 #   pr logs  <num> [service]     follow logs
 #   pr down  <num>    stop stack (keep volumes)
@@ -158,6 +159,14 @@ case "${1:-}" in
         -e LIBRETIME_DATABASE_HOST=postgres -e LIBRETIME_DATABASE_USER=libretime \
         -e LIBRETIME_DATABASE_PASSWORD=*** \
         ghcr.io/libretime/libretime-dev:bookworm make test )
+    ;;
+  push)
+    n=${2:?usage: pr push <num>}
+    b=$(git -C "$(wt "$n")" branch --show-current)
+    echo "worktree: $(wt "$n")"
+    echo "branch:   $b"
+    [ "$b" = "pr-${n}" ] || echo "NOTE: branch is $b, not the harness default pr-${n}"
+    git -C "$(wt "$n")" push robbt "$b" ${@:3}
     ;;
   hooks)
     n=${2:?usage: pr hooks <num>}
