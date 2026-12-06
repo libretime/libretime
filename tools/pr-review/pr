@@ -79,7 +79,9 @@ services:
   worker:     { build: { context: ., target: libretime-worker } }
   legacy:
     build: { context: ., target: libretime-legacy }
-    volumes: [ "./legacy:/var/www/html" ]
+    # /var/www/api mirrors CI's layout; the phpunit bootstrap reads
+    # ../api/.../schema.sql to build the test database
+    volumes: [ "./legacy:/var/www/html", "./api:/var/www/api:ro" ]
   nginx:
     build: { context: ., target: libretime-nginx }
     ports: !override [ "$((base+0)):8080" ]
@@ -92,8 +94,16 @@ YML
 case "${1:-}" in
   fetch)
     n=${2:?usage: pr fetch <num>}
-    git -C "$ROOT" fetch origin "refs/pull/${n}/head:pr-${n}"
+    # '+' forces ref update: PR authors push amendments constantly, and a
+    # reviewer's re-fetch must not die on non-fast-forward.
+    git -C "$ROOT" fetch origin "+refs/pull/${n}/head:pr-${n}"
     [ -d "$(wt "$n")" ] || git -C "$ROOT" worktree add "$(wt "$n")" "pr-${n}"
+    # local review merges (pr sync) conflict with forced upstream updates;
+    # reset the worktree to the fetched head when nothing is being merged
+    if [ -d "$(wt "$n")/.git" ] || [ -f "$(wt "$n")/.git" ]; then
+      ( cd "$(wt "$n")" && git merge --quiet --abort 2>/dev/null || true
+        if [ -z "$(git status --porcelain)" ]; then git reset --hard -q "pr-${n}"; fi ) || true
+    fi
     write_override "$n"
     echo "worktree: $(wt "$n")  (branch pr-${n})"
     echo "next:     pr diff ${n}  |  pr up ${n}"
