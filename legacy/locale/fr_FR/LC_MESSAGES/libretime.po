@@ -11,11 +11,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LibreTime\n"
 "Report-Msgid-Bugs-To: https://github.com/libretime/libretime/issues\n"
-"POT-Creation-Date: 2024-12-09 02:37+0000\n"
+"POT-Creation-Date: 2026-09-28 06:22+0000\n"
 "PO-Revision-Date: 2025-01-08 09:00+0000\n"
 "Last-Translator: marmotte <serge@e.email>\n"
-"Language-Team: French <https://hosted.weblate.org/projects/libretime/legacy/"
-"fr/>\n"
+"Language-Team: French <https://hosted.weblate.org/projects/libretime/legacy/fr/>\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -582,61 +581,55 @@ msgstr "Chinois"
 msgid "Zulu"
 msgstr "Zoulou"
 
-#: application/common/Timezone.php:21
+#: application/common/Timezone.php:24
 msgid "Use station default"
 msgstr "Utiliser les réglages par défaut"
 
-#: application/common/UsabilityHints.php:65
+#: application/common/UsabilityHints.php:63
 msgid "Upload some tracks below to add them to your library!"
 msgstr "Téléversez des pistes ci-dessous pour les ajouter à votre bibliothèque&nbsp;!"
 
-#: application/common/UsabilityHints.php:69
+#: application/common/UsabilityHints.php:67
 #, php-format
 msgid "It looks like you haven't uploaded any audio files yet. %sUpload a file now%s."
 msgstr "Vous n'avez pas encore ajouté de fichiers audios. %sTéléverser un fichier%s."
 
-#: application/common/UsabilityHints.php:76
+#: application/common/UsabilityHints.php:74
 msgid "Click the 'New Show' button and fill out the required fields."
 msgstr "Cliquez sur le bouton «&nbsp;Nouvelle émission&nbsp;» et remplissez les champs requis."
 
-#: application/common/UsabilityHints.php:80
+#: application/common/UsabilityHints.php:78
 #, php-format
 msgid "It looks like you don't have any shows scheduled. %sCreate a show now%s."
 msgstr "Vous n'avez pas encore programmé d'émissions. %sCréer une émission%s."
 
-#: application/common/UsabilityHints.php:89
+#: application/common/UsabilityHints.php:87
 msgid "To start broadcasting, cancel the current linked show by clicking on it and selecting 'Cancel Show'."
-msgstr ""
-"Pour commencer la diffusion, annulez l'émission actuellement liée en "
-"cliquant dessus puis en sélectionnant \"Annuler l'émission\"."
+msgstr "Pour commencer la diffusion, annulez l'émission actuellement liée en cliquant dessus puis en sélectionnant \"Annuler l'émission\"."
 
-#: application/common/UsabilityHints.php:92
+#: application/common/UsabilityHints.php:90
 #, php-format
 msgid ""
 "Linked shows need to be filled with tracks before it starts. To start broadcasting cancel the current linked show and schedule an unlinked show.\n"
 "                    %sCreate an unlinked show now%s."
 msgstr ""
-"Les émissions liées doivent être remplies avec des pistes avant de "
-"commencer. Pour commencer à diffuser, annulez l'émission liée actuelle et "
-"programmer une émission dé-lié\n"
+"Les émissions liées doivent être remplies avec des pistes avant de commencer. Pour commencer à diffuser, annulez l'émission liée actuelle et programmer une émission dé-lié\n"
 "…%sCréer une émission non liée%s."
 
-#: application/common/UsabilityHints.php:96
+#: application/common/UsabilityHints.php:94
 msgid "To start broadcasting, click on the current show and select 'Schedule Tracks'"
-msgstr ""
-"Pour commencer la diffusion, cliquez sur une émission et sélectionnez "
-"\"Ajouter des pistes\""
+msgstr "Pour commencer la diffusion, cliquez sur une émission et sélectionnez \"Ajouter des pistes\""
 
-#: application/common/UsabilityHints.php:100
+#: application/common/UsabilityHints.php:98
 #, php-format
 msgid "It looks like the current show needs more tracks. %sAdd tracks to your show now%s."
 msgstr "L'émission actuelle est vide. %sAjouter des pistes audio%s."
 
-#: application/common/UsabilityHints.php:107
+#: application/common/UsabilityHints.php:105
 msgid "Click on the show starting next and select 'Schedule Tracks'"
 msgstr "Cliquez sur l'émission suivante et sélectionner \"Ajouter des pistes\""
 
-#: application/common/UsabilityHints.php:111
+#: application/common/UsabilityHints.php:109
 #, php-format
 msgid "It looks like the next show is empty. %sAdd tracks to your show now%s."
 msgstr "La prochaine émission est vide. %sAjouter des pistes à cette émission%s."
@@ -790,33 +783,33 @@ msgstr "Contribuer à LibreTime"
 msgid "What's New?"
 msgstr "Qu'est-ce qui a changé ?"
 
-#: application/controllers/ApiController.php:113
-#: application/controllers/ApiController.php:750
+#: application/controllers/ApiController.php:112
+#: application/controllers/ApiController.php:740
 msgid "You are not allowed to access this resource."
 msgstr "Vous n'avez pas le droit d'accéder à cette ressource."
 
-#: application/controllers/ApiController.php:383
-#: application/controllers/ApiController.php:459
-#: application/controllers/ApiController.php:528
-#: application/controllers/ApiController.php:583
-#: application/controllers/ApiController.php:668
-#: application/controllers/ApiController.php:685
-#: application/controllers/ApiController.php:716
+#: application/controllers/ApiController.php:373
+#: application/controllers/ApiController.php:449
+#: application/controllers/ApiController.php:518
+#: application/controllers/ApiController.php:573
+#: application/controllers/ApiController.php:658
+#: application/controllers/ApiController.php:675
+#: application/controllers/ApiController.php:706
 msgid "You are not allowed to access this resource. "
 msgstr "Vous n'avez pas le droit d'accéder à cette ressource. "
 
-#: application/controllers/ApiController.php:920
-#: application/controllers/ApiController.php:941
-#: application/controllers/ApiController.php:953
+#: application/controllers/ApiController.php:915
+#: application/controllers/ApiController.php:936
+#: application/controllers/ApiController.php:948
 #, php-format
 msgid "File does not exist in %s"
 msgstr "Le fichier n'existe pas dans %s"
 
-#: application/controllers/ApiController.php:1007
+#: application/controllers/ApiController.php:1002
 msgid "Bad request. no 'mode' parameter passed."
 msgstr "Mauvaise requête. pas de « mode » paramètre passé."
 
-#: application/controllers/ApiController.php:1020
+#: application/controllers/ApiController.php:1015
 msgid "Bad request. 'mode' parameter is invalid"
 msgstr "Mauvaise requête. Le paramètre « mode » est invalide"
 
@@ -860,19 +853,19 @@ msgstr ""
 "Pour ajouter un onglet radius à votre page Facebook vous devez d'abord :<br><br>\n"
 "            Activer l'API publique LibreTime dans Préférences -&gt; Préférences"
 
-#: application/controllers/ErrorController.php:94
+#: application/controllers/ErrorController.php:111
 msgid "Page not found."
 msgstr "Page introuvable."
 
-#: application/controllers/ErrorController.php:104
+#: application/controllers/ErrorController.php:121
 msgid "The requested action is not supported."
 msgstr "L'action requise n'est pas implémentée."
 
-#: application/controllers/ErrorController.php:114
+#: application/controllers/ErrorController.php:131
 msgid "You do not have permission to access this resource."
 msgstr "Vous n'avez pas la permission d'accéder à cette ressource."
 
-#: application/controllers/ErrorController.php:125
+#: application/controllers/ErrorController.php:142
 msgid "An internal application error has occurred."
 msgstr "Une erreur interne est survenue."
 
@@ -899,7 +892,7 @@ msgstr "Quelque chose s'est mal passé."
 #: application/controllers/LibraryController.php:91
 #: application/controllers/LocaleController.php:171
 #: application/controllers/ShowbuilderController.php:131
-#: application/forms/SmartBlockCriteria.php:413
+#: application/forms/SmartBlockCriteria.php:411
 msgid "Preview"
 msgstr "Prévisualisation"
 
@@ -931,7 +924,7 @@ msgid "Edit..."
 msgstr "Modifier…"
 
 #: application/controllers/LibraryController.php:126
-#: application/controllers/ScheduleController.php:732
+#: application/controllers/ScheduleController.php:734
 msgid "Download"
 msgstr "Téléchargement"
 
@@ -967,9 +960,7 @@ msgstr "Copie de %s"
 
 #: application/controllers/ListenerstatController.php:46
 msgid "Please make sure admin user/password is correct on Settings->Streams page."
-msgstr ""
-"Veuillez vous assurer que l’administrateur a un mot de passe correct dans la "
-"page Préférences -&gt; Flux."
+msgstr "Veuillez vous assurer que l’administrateur a un mot de passe correct dans la page Préférences -&gt; Flux."
 
 #: application/controllers/LocaleController.php:27
 msgid "Audio Player"
@@ -1187,23 +1178,23 @@ msgstr "Playlist"
 
 #: application/controllers/LocaleController.php:88
 #: application/models/Criteria.php:171
-#: application/services/HistoryService.php:1051
-#: application/services/HistoryService.php:1086
-#: application/services/HistoryService.php:1101
+#: application/services/HistoryService.php:1085
+#: application/services/HistoryService.php:1126
+#: application/services/HistoryService.php:1141
 msgid "Title"
 msgstr "Titre"
 
 #: application/controllers/LocaleController.php:89
 #: application/models/Criteria.php:147
-#: application/services/HistoryService.php:1052
-#: application/services/HistoryService.php:1087
-#: application/services/HistoryService.php:1102
+#: application/services/HistoryService.php:1086
+#: application/services/HistoryService.php:1127
+#: application/services/HistoryService.php:1142
 msgid "Creator"
 msgstr "Créateur"
 
 #: application/controllers/LocaleController.php:90
 #: application/models/Criteria.php:146
-#: application/services/HistoryService.php:1053
+#: application/services/HistoryService.php:1087
 msgid "Album"
 msgstr "Album"
 
@@ -1218,21 +1209,21 @@ msgstr "BPM"
 
 #: application/controllers/LocaleController.php:93
 #: application/models/Criteria.php:150
-#: application/services/HistoryService.php:1058
-#: application/services/HistoryService.php:1105
+#: application/services/HistoryService.php:1092
+#: application/services/HistoryService.php:1145
 msgid "Composer"
 msgstr "Compositeur"
 
 #: application/controllers/LocaleController.php:94
 #: application/models/Criteria.php:151
-#: application/services/HistoryService.php:1063
+#: application/services/HistoryService.php:1097
 msgid "Conductor"
 msgstr "Chef d'orchestre"
 
 #: application/controllers/LocaleController.php:95
 #: application/models/Criteria.php:152
-#: application/services/HistoryService.php:1060
-#: application/services/HistoryService.php:1106
+#: application/services/HistoryService.php:1094
+#: application/services/HistoryService.php:1146
 msgid "Copyright"
 msgstr "Droit d'Auteur"
 
@@ -1244,25 +1235,25 @@ msgstr "Encodé Par"
 #: application/controllers/LocaleController.php:97
 #: application/forms/StreamSettingSubForm.php:116
 #: application/models/Criteria.php:160
-#: application/services/HistoryService.php:1055
+#: application/services/HistoryService.php:1089
 msgid "Genre"
 msgstr "Genre"
 
 #: application/controllers/LocaleController.php:98
 #: application/models/Criteria.php:162
-#: application/services/HistoryService.php:1059
+#: application/services/HistoryService.php:1093
 msgid "ISRC"
 msgstr "ISRC"
 
 #: application/controllers/LocaleController.php:99
 #: application/models/Criteria.php:163
-#: application/services/HistoryService.php:1057
+#: application/services/HistoryService.php:1091
 msgid "Label"
 msgstr "Label"
 
 #: application/controllers/LocaleController.php:100
 #: application/models/Criteria.php:164
-#: application/services/HistoryService.php:1064
+#: application/services/HistoryService.php:1098
 msgid "Language"
 msgstr "Langue"
 
@@ -1278,8 +1269,8 @@ msgstr "Dernier Joué"
 
 #: application/controllers/LocaleController.php:103
 #: application/models/Criteria.php:165
-#: application/services/HistoryService.php:1054
-#: application/services/HistoryService.php:1104
+#: application/services/HistoryService.php:1088
+#: application/services/HistoryService.php:1144
 msgid "Length"
 msgstr "Durée"
 
@@ -1290,7 +1281,7 @@ msgstr "MIME"
 
 #: application/controllers/LocaleController.php:105
 #: application/models/Criteria.php:167
-#: application/services/HistoryService.php:1056
+#: application/services/HistoryService.php:1090
 msgid "Mood"
 msgstr "Humeur"
 
@@ -1325,7 +1316,7 @@ msgstr "Site Internet"
 
 #: application/controllers/LocaleController.php:112
 #: application/models/Criteria.php:173
-#: application/services/HistoryService.php:1061
+#: application/services/HistoryService.php:1095
 msgid "Year"
 msgstr "Année"
 
@@ -1418,10 +1409,7 @@ msgstr "Section Podcast"
 #: application/controllers/LocaleController.php:135
 #, php-format
 msgid "You are currently uploading files. %sGoing to another screen will cancel the upload process. %sAre you sure you want to leave the page?"
-msgstr ""
-"Vous êtes en train de téléverser des fichiers. %s Aller vers un autre écran "
-"pour annuler le processus de téléversement. %s Êtes-vous sûr de vouloir "
-"quitter la page ?"
+msgstr "Vous êtes en train de téléverser des fichiers. %s Aller vers un autre écran pour annuler le processus de téléversement. %s Êtes-vous sûr de vouloir quitter la page ?"
 
 #: application/controllers/LocaleController.php:137
 msgid "Open Media Builder"
@@ -1552,7 +1540,7 @@ msgid "is in the range"
 msgstr "est dans le champ"
 
 #: application/controllers/LocaleController.php:172
-#: application/forms/SmartBlockCriteria.php:415
+#: application/forms/SmartBlockCriteria.php:413
 msgid "Generate"
 msgstr "Générer"
 
@@ -1655,9 +1643,7 @@ msgstr "Aucun résultat trouvé"
 
 #: application/controllers/LocaleController.php:200
 msgid "This follows the same security pattern for the shows: only users assigned to the show can connect."
-msgstr ""
-"Cela suit le même modèle de sécurité que pour les émissions : seul les "
-"utilisateurs affectés à l' émission peuvent se connecter."
+msgstr "Cela suit le même modèle de sécurité que pour les émissions : seul les utilisateurs affectés à l' émission peuvent se connecter."
 
 #: application/controllers/LocaleController.php:201
 msgid "Specify custom authentication which will work only for this show."
@@ -1834,37 +1820,37 @@ msgid "Month"
 msgstr "Mois"
 
 #: application/controllers/LocaleController.php:253
-#: application/forms/GeneralPreferences.php:257
+#: application/forms/GeneralPreferences.php:260
 msgid "Sunday"
 msgstr "Dimanche"
 
 #: application/controllers/LocaleController.php:254
-#: application/forms/GeneralPreferences.php:258
+#: application/forms/GeneralPreferences.php:261
 msgid "Monday"
 msgstr "Lundi"
 
 #: application/controllers/LocaleController.php:255
-#: application/forms/GeneralPreferences.php:259
+#: application/forms/GeneralPreferences.php:262
 msgid "Tuesday"
 msgstr "Mardi"
 
 #: application/controllers/LocaleController.php:256
-#: application/forms/GeneralPreferences.php:260
+#: application/forms/GeneralPreferences.php:263
 msgid "Wednesday"
 msgstr "Mercredi"
 
 #: application/controllers/LocaleController.php:257
-#: application/forms/GeneralPreferences.php:261
+#: application/forms/GeneralPreferences.php:264
 msgid "Thursday"
 msgstr "Jeudi"
 
 #: application/controllers/LocaleController.php:258
-#: application/forms/GeneralPreferences.php:262
+#: application/forms/GeneralPreferences.php:265
 msgid "Friday"
 msgstr "Vendredi"
 
 #: application/controllers/LocaleController.php:259
-#: application/forms/GeneralPreferences.php:263
+#: application/forms/GeneralPreferences.php:266
 msgid "Saturday"
 msgstr "Samedi"
 
@@ -2687,8 +2673,7 @@ msgstr "Il y a un problème avec l'identifiant ou adresse courriel que vous avez
 
 #: application/controllers/LoginController.php:222
 msgid "Wrong username or password provided. Please try again."
-msgstr ""
-"Mauvais nom d'utilisateur ou mot de passe fourni. Veuillez essayer à nouveau."
+msgstr "Mauvais nom d'utilisateur ou mot de passe fourni. Veuillez essayer à nouveau."
 
 #: application/controllers/PlaylistController.php:52
 #, php-format
@@ -2724,23 +2709,23 @@ msgstr "Liste de lecture inconnue"
 msgid "Preferences updated."
 msgstr "Préférences mises à jour."
 
-#: application/controllers/PreferenceController.php:210
+#: application/controllers/PreferenceController.php:211
 msgid "Stream Setting Updated."
 msgstr "Réglages du flux mis à jour."
 
-#: application/controllers/PreferenceController.php:255
+#: application/controllers/PreferenceController.php:256
 msgid "path should be specified"
 msgstr "le chemin doit être spécifié"
 
-#: application/controllers/PreferenceController.php:298
+#: application/controllers/PreferenceController.php:299
 msgid "Problem with Liquidsoap..."
 msgstr "Problème avec Liquidsoap..."
 
-#: application/controllers/PreferenceController.php:341
+#: application/controllers/PreferenceController.php:342
 msgid "Request method not accepted"
 msgstr "Cette méthode de requête ne peut aboutir"
 
-#: application/controllers/ScheduleController.php:390
+#: application/controllers/ScheduleController.php:389
 #, php-format
 msgid "Rebroadcast of show %s from %s at %s"
 msgstr "Rediffusion de l'émission %s de %s à %s"
@@ -2831,7 +2816,7 @@ msgid "Default"
 msgstr "Par défaut"
 
 #: application/forms/AddShowAutoPlaylist.php:42
-#: application/models/Library.php:36 application/models/Library.php:57
+#: application/models/Library.php:41 application/models/Library.php:65
 msgid "None"
 msgstr "Vide"
 
@@ -3035,7 +3020,7 @@ msgstr "Impossible de créer une émission dans le passé"
 msgid "Cannot modify start date/time of the show that is already started"
 msgstr "Vous ne pouvez pas modifier la date / heure de début de l'émission qui a déjà commencé"
 
-#: application/forms/AddShowWhen.php:166 application/models/Show.php:378
+#: application/forms/AddShowWhen.php:166 application/models/Show.php:381
 msgid "End date/time cannot be in the past"
 msgstr "La date/heure de fin ne peut être dans le passé"
 
@@ -3051,9 +3036,9 @@ msgstr "Ne peut pas avoir une durée de 00h 00m"
 msgid "Cannot have duration greater than 24h"
 msgstr "Ne peut pas avoir une durée supérieure à 24h"
 
-#: application/forms/AddShowWhen.php:315 application/forms/AddShowWhen.php:346
-#: application/forms/AddShowWhen.php:351
-#: application/services/CalendarService.php:323
+#: application/forms/AddShowWhen.php:314 application/forms/AddShowWhen.php:345
+#: application/forms/AddShowWhen.php:350
+#: application/services/CalendarService.php:329
 msgid "Cannot schedule overlapping shows"
 msgstr "Ne peut pas programmer des émissions qui se chevauchent"
 
@@ -3212,12 +3197,12 @@ msgid "Publish..."
 msgstr "Publier..."
 
 #: application/forms/EditHistoryItem.php:32
-#: application/services/HistoryService.php:1084
+#: application/services/HistoryService.php:1124
 msgid "Start Time"
 msgstr "Heure de Début"
 
 #: application/forms/EditHistoryItem.php:44
-#: application/services/HistoryService.php:1085
+#: application/services/HistoryService.php:1125
 msgid "End Time"
 msgstr "Heure de Fin"
 
@@ -3327,9 +3312,7 @@ msgstr "Afficher le bouton de connexion sur votre page radio ?"
 
 #: application/forms/GeneralPreferences.php:233
 msgid "Disable the public radio page and redirect to the login page?"
-msgstr ""
-"Désactiver la page de la radio pour le public et rediriger directement vers "
-"la page de connexion ?"
+msgstr "Désactiver la page de la radio pour le public et rediriger directement vers la page de connexion ?"
 
 #: application/forms/GeneralPreferences.php:238
 msgid "Feature Previews"
@@ -3459,7 +3442,7 @@ msgstr "Privé"
 msgid "Station Language"
 msgstr "Langue de la station"
 
-#: application/forms/ShowBuilder.php:75 application/forms/ShowBuilder.php:92
+#: application/forms/ShowBuilder.php:75 application/forms/ShowBuilder.php:95
 msgid "Filter by Show"
 msgstr "Filtrer par émissions"
 
@@ -3467,13 +3450,13 @@ msgstr "Filtrer par émissions"
 msgid "All My Shows:"
 msgstr "Toutes mes émissions :"
 
-#: application/forms/ShowBuilder.php:94
+#: application/forms/ShowBuilder.php:97
 msgid "My Shows"
 msgstr "Mes émissions"
 
 #: application/forms/SmartBlockCriteria.php:14
-#: application/forms/SmartBlockCriteria.php:311
-#: application/forms/SmartBlockCriteria.php:353
+#: application/forms/SmartBlockCriteria.php:309
+#: application/forms/SmartBlockCriteria.php:351
 msgid "Select unit of time"
 msgstr "Sélectionner une unité de temps"
 
@@ -3542,112 +3525,112 @@ msgstr "Les moins joués récemment"
 msgid "Select Track Type"
 msgstr "Sélectionner un type de piste"
 
-#: application/forms/SmartBlockCriteria.php:115
+#: application/forms/SmartBlockCriteria.php:113
 msgid "Type:"
 msgstr "Type :"
 
-#: application/forms/SmartBlockCriteria.php:118
+#: application/forms/SmartBlockCriteria.php:116
 msgid "Dynamic"
 msgstr "Dynamique"
 
-#: application/forms/SmartBlockCriteria.php:119
+#: application/forms/SmartBlockCriteria.php:117
 msgid "Static"
 msgstr "Statique"
 
-#: application/forms/SmartBlockCriteria.php:277
+#: application/forms/SmartBlockCriteria.php:275
 #, fuzzy
 msgid "Select track type"
 msgstr "Sélectionner un type de piste"
 
-#: application/forms/SmartBlockCriteria.php:363
+#: application/forms/SmartBlockCriteria.php:361
 msgid "Allow Repeated Tracks:"
 msgstr "Autoriser la répétition de pistes :"
 
-#: application/forms/SmartBlockCriteria.php:371
+#: application/forms/SmartBlockCriteria.php:369
 msgid "Allow last track to exceed time limit:"
 msgstr "Autoriser la dernière piste à dépasser l'horaire :"
 
-#: application/forms/SmartBlockCriteria.php:380
+#: application/forms/SmartBlockCriteria.php:378
 msgid "Sort Tracks:"
 msgstr "Trier les pistes :"
 
-#: application/forms/SmartBlockCriteria.php:398
+#: application/forms/SmartBlockCriteria.php:396
 msgid "Limit to:"
 msgstr "Limiter à :"
 
-#: application/forms/SmartBlockCriteria.php:410
+#: application/forms/SmartBlockCriteria.php:408
 msgid "Generate playlist content and save criteria"
 msgstr "Génération de la liste de lecture et sauvegarde des critères"
 
-#: application/forms/SmartBlockCriteria.php:422
+#: application/forms/SmartBlockCriteria.php:420
 msgid "Shuffle playlist content"
 msgstr "Contenu de la liste de lecture aléatoire"
 
-#: application/forms/SmartBlockCriteria.php:424
+#: application/forms/SmartBlockCriteria.php:422
 msgid "Shuffle"
 msgstr "Aléatoire"
 
-#: application/forms/SmartBlockCriteria.php:603
-#: application/forms/SmartBlockCriteria.php:615
+#: application/forms/SmartBlockCriteria.php:606
+#: application/forms/SmartBlockCriteria.php:618
 msgid "Limit cannot be empty or smaller than 0"
 msgstr "La Limite ne peut être vide ou plus petite que 0"
 
-#: application/forms/SmartBlockCriteria.php:608
+#: application/forms/SmartBlockCriteria.php:611
 msgid "Limit cannot be more than 24 hrs"
 msgstr "La Limite ne peut être supérieure à 24 heures"
 
-#: application/forms/SmartBlockCriteria.php:618
+#: application/forms/SmartBlockCriteria.php:621
 msgid "The value should be an integer"
 msgstr "La valeur doit être un entier"
 
-#: application/forms/SmartBlockCriteria.php:621
+#: application/forms/SmartBlockCriteria.php:624
 msgid "500 is the max item limit value you can set"
 msgstr "500 est la valeur maximale de l'élément que vous pouvez définir"
 
-#: application/forms/SmartBlockCriteria.php:632
+#: application/forms/SmartBlockCriteria.php:635
 msgid "You must select Criteria and Modifier"
 msgstr "Vous devez sélectionner Critères et Modification"
 
-#: application/forms/SmartBlockCriteria.php:639
+#: application/forms/SmartBlockCriteria.php:642
 msgid "'Length' should be in '00:00:00' format"
 msgstr "La 'Durée' doit être au format '00:00:00'"
 
-#: application/forms/SmartBlockCriteria.php:648
+#: application/forms/SmartBlockCriteria.php:651
 msgid "Only non-negative integer numbers are allowed (e.g 1 or 5) for the text value"
 msgstr "Seuls les entiers positifs sont autorisés (de 1 à 5) pour la valeur de texte"
 
-#: application/forms/SmartBlockCriteria.php:653
-#: application/forms/SmartBlockCriteria.php:678
+#: application/forms/SmartBlockCriteria.php:656
+#: application/forms/SmartBlockCriteria.php:681
 msgid "You must select a time unit for a relative datetime."
 msgstr "Vous devez sélectionner une unité de temps pour une date relative."
 
-#: application/forms/SmartBlockCriteria.php:658
-#: application/forms/SmartBlockCriteria.php:683
+#: application/forms/SmartBlockCriteria.php:661
+#: application/forms/SmartBlockCriteria.php:686
 msgid "The value should be in timestamp format (e.g. 0000-00-00 or 0000-00-00 00:00:00)"
 msgstr "La valeur doit être en format d'horodatage (par exemple 0000-00-00 ou 0000-00-00 00:00:00)"
 
-#: application/forms/SmartBlockCriteria.php:673
+#: application/forms/SmartBlockCriteria.php:676
 msgid "Only non-negative integer numbers are allowed for a relative date time"
 msgstr "Seuls les entiers positifs sont autorisés pour les dates relatives"
 
-#: application/forms/SmartBlockCriteria.php:700
+#: application/forms/SmartBlockCriteria.php:703
 msgid "The value has to be numeric"
 msgstr "La valeur doit être numérique"
 
-#: application/forms/SmartBlockCriteria.php:705
+#: application/forms/SmartBlockCriteria.php:708
 msgid "The value should be less then 2147483648"
 msgstr "La valeur doit être inférieure à 2147483648"
 
-#: application/forms/SmartBlockCriteria.php:710
+#: application/forms/SmartBlockCriteria.php:713
 msgid "The value cannot be empty"
 msgstr "La valeur ne peut pas être vide"
 
-#: application/forms/SmartBlockCriteria.php:715
+#: application/forms/SmartBlockCriteria.php:718
 #, php-format
 msgid "The value should be less than %s characters"
 msgstr "La valeur doit être inférieure à %s caractères"
 
-#: application/forms/SmartBlockCriteria.php:722
+#: application/forms/SmartBlockCriteria.php:725
 msgid "Value cannot be empty"
 msgstr "La Valeur ne peut pas être vide"
 
@@ -3797,61 +3780,37 @@ msgstr "'%value%' n'est pas entre '%min%' et '%max%', inclusivement"
 msgid "Passwords do not match"
 msgstr "Les mots de passe ne correspondent pas"
 
-#: application/models/Auth.php:31
+#: application/models/Auth.php:38
 #, php-format
 msgid ""
-"Hi %s, \n"
+"Hi %s,\n"
 "\n"
-"Please click this link to reset your password: "
-msgstr ""
-"Bonjour %s , \n"
-"\n"
-"Veuillez cliquer sur ce lien pour réinitialiser votre mot de passe : "
-
-#: application/models/Auth.php:33
-#, php-format
-msgid ""
-"\n"
-"\n"
-"If you have any problems, please contact our support team: %s"
-msgstr ""
-"\n"
-"\n"
-"En cas de problèmes, contactez notre équipe de support : %s"
-
-#: application/models/Auth.php:34
-#, php-format
-msgid ""
-"\n"
+"Please click this link to reset your password: %s\n"
 "\n"
 "Thank you,\n"
-"The %s Team"
+"%s\n"
 msgstr ""
-"\n"
-"\n"
-"Merci,\n"
-"L'équipe %s"
 
-#: application/models/Auth.php:36
+#: application/models/Auth.php:44
 #, php-format
 msgid "%s Password Reset"
 msgstr "%s Réinitialisation du mot de passe"
 
-#: application/models/Block.php:796 application/models/Playlist.php:800
+#: application/models/Block.php:801 application/models/Playlist.php:800
 msgid "Cue in and cue out are null."
 msgstr "Le points d'entrée et de sortie sont indéfinis."
 
-#: application/models/Block.php:830 application/models/Block.php:885
+#: application/models/Block.php:835 application/models/Block.php:890
 #: application/models/Playlist.php:838 application/models/Playlist.php:879
 msgid "Can't set cue out to be greater than file length."
 msgstr "Ne peut pas fixer un point de sortie plus grand que la durée du fichier."
 
-#: application/models/Block.php:842 application/models/Block.php:862
+#: application/models/Block.php:847 application/models/Block.php:867
 #: application/models/Playlist.php:830 application/models/Playlist.php:853
 msgid "Can't set cue in to be larger than cue out."
 msgstr "Impossible de définir un point d'entrée plus grand que le point de sortie."
 
-#: application/models/Block.php:897 application/models/Playlist.php:871
+#: application/models/Block.php:902 application/models/Playlist.php:871
 msgid "Can't set cue out to be smaller than cue in."
 msgstr "Ne peux pas fixer un point de sortie plus petit que le point d'entrée."
 
@@ -3864,7 +3823,7 @@ msgid "Sample Rate (kHz)"
 msgstr "Taux d'échantillonage (Khz)"
 
 #: application/models/Criteria.php:174
-#: application/services/HistoryService.php:1065
+#: application/services/HistoryService.php:1099
 msgid "Track Type"
 msgstr "Type de piste"
 
@@ -3876,16 +3835,16 @@ msgstr "Nom de fichier"
 msgid "Select criteria"
 msgstr "Sélectionner le critère"
 
-#: application/models/Preference.php:538
+#: application/models/Preference.php:543
 #, php-format
 msgid "Powered by %s"
 msgstr "Propulsé par %s"
 
-#: application/models/Preference.php:657
+#: application/models/Preference.php:665
 msgid "Select Country"
 msgstr "Selectionner le Pays"
 
-#: application/models/Schedule.php:211
+#: application/models/Schedule.php:223
 msgid "livestream"
 msgstr "diffusion en direct"
 
@@ -3901,8 +3860,8 @@ msgstr "Le calendrier que vous consultez n'est pas à jour ! (décalage calend
 msgid "The schedule you're viewing is out of date! (instance mismatch)"
 msgstr "La programmation que vous consultez n'est pas à jour ! (décalage d'instance)"
 
-#: application/models/Scheduler.php:138 application/models/Scheduler.php:492
-#: application/models/Scheduler.php:530 application/models/Scheduler.php:569
+#: application/models/Scheduler.php:138 application/models/Scheduler.php:493
+#: application/models/Scheduler.php:531 application/models/Scheduler.php:570
 msgid "The schedule you're viewing is out of date!"
 msgstr "Le calendrier que vous consultez n'est pas à jour !"
 
@@ -3933,15 +3892,15 @@ msgstr "Le contenu des émissions liées ne peut pas être changé en cours de d
 msgid "Cannot schedule a playlist that contains missing files."
 msgstr "Vous ne pouvez pas programmer une liste de lecture qui contient des fichiers manquants."
 
-#: application/models/Scheduler.php:229 application/models/Scheduler.php:321
+#: application/models/Scheduler.php:230 application/models/Scheduler.php:322
 msgid "A selected File does not exist!"
 msgstr "Un fichier sélectionne n'existe pas !"
 
-#: application/models/Show.php:281
+#: application/models/Show.php:284
 msgid "Shows can have a max length of 24 hours."
 msgstr "Les émissions peuvent avoir une durée maximale de 24 heures."
 
-#: application/models/Show.php:393
+#: application/models/Show.php:396
 msgid ""
 "Cannot schedule overlapping shows.\n"
 "Note: Resizing a repeating show affects all of its repeats."
@@ -3949,52 +3908,52 @@ msgstr ""
 "Ne peux pas programmer des émissions qui se chevauchent. \n"
 "Remarque : Le redimensionnement d'une émission répétée affecte l'ensemble de ses répétitions."
 
-#: application/models/ShowBuilder.php:212
+#: application/models/ShowBuilder.php:215
 #, php-format
 msgid "Rebroadcast of %s from %s"
 msgstr "Rediffusion de %s à %s"
 
-#: application/models/Webstream.php:165
+#: application/models/Webstream.php:174
 msgid "Length needs to be greater than 0 minutes"
 msgstr "La durée doit être supérieure à 0 minute"
 
-#: application/models/Webstream.php:169
+#: application/models/Webstream.php:178
 msgid "Length should be of form \"00h 00m\""
 msgstr "La durée doit être de la forme \"00h 00m\""
 
-#: application/models/Webstream.php:182
+#: application/models/Webstream.php:191
 msgid "URL should be of form \"https://example.org\""
 msgstr "URL doit être de la forme \"https://exemple.org\""
 
-#: application/models/Webstream.php:185
+#: application/models/Webstream.php:194
 msgid "URL should be 512 characters or less"
 msgstr "L'URL doit être de 512 caractères ou moins"
 
-#: application/models/Webstream.php:190
+#: application/models/Webstream.php:199
 msgid "No MIME type found for webstream."
 msgstr "Aucun type MIME trouvé pour le Flux Web."
 
-#: application/models/Webstream.php:206
+#: application/models/Webstream.php:215
 msgid "Webstream name cannot be empty"
 msgstr "Le Nom du Flux Web ne peut être vide"
 
-#: application/models/Webstream.php:276
+#: application/models/Webstream.php:285
 msgid "Could not parse XSPF playlist"
 msgstr "Impossible d'analyser la Sélection XSPF"
 
-#: application/models/Webstream.php:297
+#: application/models/Webstream.php:306
 msgid "Could not parse PLS playlist"
 msgstr "Impossible d'analyser la Sélection PLS"
 
-#: application/models/Webstream.php:316
+#: application/models/Webstream.php:325
 msgid "Could not parse M3U playlist"
 msgstr "Impossible d'analyser la Sélection M3U"
 
-#: application/models/Webstream.php:329
+#: application/models/Webstream.php:338
 msgid "Invalid webstream - This appears to be a file download."
 msgstr "Flux Web Invalide - Ceci semble être un fichier téléchargeable."
 
-#: application/models/Webstream.php:333
+#: application/models/Webstream.php:342
 #, php-format
 msgid "Unrecognized stream type: %s"
 msgstr "Type de flux non reconnu : %s"
@@ -4038,39 +3997,39 @@ msgstr "Supprimer cet élément"
 msgid "Delete Instance and All Following"
 msgstr "Supprimer cet élément et tous les suivants"
 
-#: application/services/CalendarService.php:264
+#: application/services/CalendarService.php:270
 msgid "Permission denied"
 msgstr "Permission refusée"
 
-#: application/services/CalendarService.php:268
+#: application/services/CalendarService.php:274
 msgid "Can't drag and drop repeating shows"
 msgstr "Vous ne pouvez pas glisser et déposer des émissions programmées plusieurs fois"
 
-#: application/services/CalendarService.php:277
+#: application/services/CalendarService.php:283
 msgid "Can't move a past show"
 msgstr "Impossible de déplacer une émission déjà diffusée"
 
-#: application/services/CalendarService.php:312
+#: application/services/CalendarService.php:318
 msgid "Can't move show into past"
 msgstr "Impossible de déplacer une émission dans le passé"
 
-#: application/services/CalendarService.php:336
+#: application/services/CalendarService.php:342
 msgid "Can't move a recorded show less than 1 hour before its rebroadcasts."
 msgstr "Impossible de déplacer une émission enregistrée à moins d'1 heure de ses rediffusions."
 
-#: application/services/CalendarService.php:347
+#: application/services/CalendarService.php:353
 msgid "Show was deleted because recorded show does not exist!"
 msgstr "L'émission a été effacée parce que l'enregistrement de l'émission n'existe pas !"
 
-#: application/services/CalendarService.php:354
+#: application/services/CalendarService.php:360
 msgid "Must wait 1 hour to rebroadcast."
 msgstr "Doit attendre 1 heure pour retransmettre."
 
-#: application/services/HistoryService.php:1062
+#: application/services/HistoryService.php:1096
 msgid "Track"
 msgstr "Piste"
 
-#: application/services/HistoryService.php:1103
+#: application/services/HistoryService.php:1143
 msgid "Played"
 msgstr "Joué"
 
@@ -4081,6 +4040,28 @@ msgstr "Playlist intelligente géré automatiquement pour le podcast"
 #: application/views/scripts/partialviews/dashboard-sub-nav.php:18
 msgid "Webstreams"
 msgstr "Flux web"
+
+#, php-format
+#~ msgid ""
+#~ "\n"
+#~ "\n"
+#~ "If you have any problems, please contact our support team: %s"
+#~ msgstr ""
+#~ "\n"
+#~ "\n"
+#~ "En cas de problèmes, contactez notre équipe de support : %s"
+
+#, php-format
+#~ msgid ""
+#~ "\n"
+#~ "\n"
+#~ "Thank you,\n"
+#~ "The %s Team"
+#~ msgstr ""
+#~ "\n"
+#~ "\n"
+#~ "Merci,\n"
+#~ "L'équipe %s"
 
 #~ msgid " to "
 #~ msgstr " à "
@@ -4486,6 +4467,16 @@ msgstr "Flux web"
 #, php-format
 #~ msgid "Here's how you can get started using %s to automate your broadcasts: "
 #~ msgstr "Voici comment vous pouvez commencer à utiliser %s pour automatiser vos émissions: "
+
+#, php-format
+#~ msgid ""
+#~ "Hi %s, \n"
+#~ "\n"
+#~ "Please click this link to reset your password: "
+#~ msgstr ""
+#~ "Bonjour %s , \n"
+#~ "\n"
+#~ "Veuillez cliquer sur ce lien pour réinitialiser votre mot de passe : "
 
 #~ msgid "Icecast Vorbis Metadata"
 #~ msgstr "Icecast Metadata Vorbis"

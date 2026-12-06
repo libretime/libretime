@@ -2,7 +2,6 @@
 
 from pathlib import Path
 from shutil import copy
-from typing import Tuple
 from unittest.mock import MagicMock
 
 import pytest
@@ -30,6 +29,7 @@ def _import_paths(tmp_path: Path):
 def _library():
     return baker.make(
         "storage.Library",
+        id=1,
         code="MUS",
         name="Music",
         description="Some music",
@@ -56,65 +56,65 @@ def _importer(requests_mock: Mocker):
 
 @pytest.mark.django_db
 def test_importer(
-    import_paths: Tuple[Path, Path],
+    import_paths: tuple[Path, Path],
     importer: MockImporter,
     library,
 ):
     importer.import_dir(import_paths[0], library.code, [".mp3"])
 
-    importer._handle_file.assert_called_with(import_paths[1], library.code)
-    importer._upload_file.assert_called_with(import_paths[1], library.code)
+    importer._handle_file.assert_called_with(import_paths[1], library.id)
+    importer._upload_file.assert_called_with(import_paths[1], library.id)
     importer._delete_file.assert_not_called()
 
 
 @pytest.mark.django_db
 def test_importer_and_delete(
-    import_paths: Tuple[Path, Path],
+    import_paths: tuple[Path, Path],
     importer: MockImporter,
     library,
 ):
     importer.delete_after_upload = True
     importer.import_dir(import_paths[0], library.code, [".mp3"])
 
-    importer._handle_file.assert_called_with(import_paths[1], library.code)
-    importer._upload_file.assert_called_with(import_paths[1], library.code)
+    importer._handle_file.assert_called_with(import_paths[1], library.id)
+    importer._upload_file.assert_called_with(import_paths[1], library.id)
     importer._delete_file.assert_called_with(import_paths[1])
 
 
 @pytest.mark.django_db
 def test_importer_existing_file(
-    import_paths: Tuple[Path, Path],
+    import_paths: tuple[Path, Path],
     importer: MockImporter,
     library,
 ):
-    baker.make("storage.File", md5="46305a7cf42ee53976c88d337e47e940")
+    baker.make("storage.File", id=1, md5="46305a7cf42ee53976c88d337e47e940")
 
     importer.import_dir(import_paths[0], library.code, [".mp3"])
 
-    importer._handle_file.assert_called_with(import_paths[1], library.code)
+    importer._handle_file.assert_called_with(import_paths[1], library.id)
     importer._upload_file.assert_not_called()
     importer._delete_file.assert_not_called()
 
 
 @pytest.mark.django_db
 def test_importer_existing_file_and_delete(
-    import_paths: Tuple[Path, Path],
+    import_paths: tuple[Path, Path],
     importer: MockImporter,
     library,
 ):
-    baker.make("storage.File", md5="46305a7cf42ee53976c88d337e47e940")
+    baker.make("storage.File", id=1, md5="46305a7cf42ee53976c88d337e47e940")
 
     importer.delete_if_exists = True
     importer.import_dir(import_paths[0], library.code, [".mp3"])
 
-    importer._handle_file.assert_called_with(import_paths[1], library.code)
+    importer._handle_file.assert_called_with(import_paths[1], library.id)
     importer._upload_file.assert_not_called()
     importer._delete_file.assert_called_with(import_paths[1])
 
 
 @pytest.mark.django_db
 def test_importer_missing_library(
-    import_paths: Tuple[Path, Path],
+    import_paths: tuple[Path, Path],
     importer: MockImporter,
 ):
     with pytest.raises(

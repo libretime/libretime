@@ -1,11 +1,10 @@
 from os import environ
 from pathlib import Path
-from typing import List, Union
+from typing import Annotated, Union
 from unittest import mock
 
 from pydantic import BaseModel, Field
 from pytest import mark, raises
-from typing_extensions import Annotated
 
 from libretime_shared.config import (
     AnyHttpUrlStr,
@@ -26,10 +25,10 @@ AnyOutput = Annotated[
 class FixtureConfig(BaseConfig):
     public_url: AnyHttpUrlStr
     api_key: str
-    allowed_hosts: List[str] = []
+    allowed_hosts: list[str] = []
     database: DatabaseConfig
     rabbitmq: RabbitMQConfig = RabbitMQConfig()
-    outputs: List[AnyOutput]
+    outputs: list[AnyOutput]
 
 
 FIXTURE_CONFIG_JSON_SCHEMA = {
@@ -37,14 +36,13 @@ FIXTURE_CONFIG_JSON_SCHEMA = {
         "AudioAAC": {
             "properties": {
                 "channels": {
-                    "allOf": [{"$ref": "#/$defs/AudioChannels"}],
+                    "$ref": "#/$defs/AudioChannels",
                     "default": "stereo",
                 },
                 "bitrate": {"title": "Bitrate", "type": "integer"},
                 "format": {
                     "const": "aac",
                     "default": "aac",
-                    "enum": ["aac"],
                     "title": "Format",
                     "type": "string",
                 },
@@ -61,14 +59,13 @@ FIXTURE_CONFIG_JSON_SCHEMA = {
         "AudioMP3": {
             "properties": {
                 "channels": {
-                    "allOf": [{"$ref": "#/$defs/AudioChannels"}],
+                    "$ref": "#/$defs/AudioChannels",
                     "default": "stereo",
                 },
                 "bitrate": {"title": "Bitrate", "type": "integer"},
                 "format": {
                     "const": "mp3",
                     "default": "mp3",
-                    "enum": ["mp3"],
                     "title": "Format",
                     "type": "string",
                 },
@@ -80,14 +77,13 @@ FIXTURE_CONFIG_JSON_SCHEMA = {
         "AudioOGG": {
             "properties": {
                 "channels": {
-                    "allOf": [{"$ref": "#/$defs/AudioChannels"}],
+                    "$ref": "#/$defs/AudioChannels",
                     "default": "stereo",
                 },
                 "bitrate": {"title": "Bitrate", "type": "integer"},
                 "format": {
                     "const": "ogg",
                     "default": "ogg",
-                    "enum": ["ogg"],
                     "title": "Format",
                     "type": "string",
                 },
@@ -104,14 +100,13 @@ FIXTURE_CONFIG_JSON_SCHEMA = {
         "AudioOpus": {
             "properties": {
                 "channels": {
-                    "allOf": [{"$ref": "#/$defs/AudioChannels"}],
+                    "$ref": "#/$defs/AudioChannels",
                     "default": "stereo",
                 },
                 "bitrate": {"title": "Bitrate", "type": "integer"},
                 "format": {
                     "const": "opus",
                     "default": "opus",
-                    "enum": ["opus"],
                     "title": "Format",
                     "type": "string",
                 },
@@ -152,7 +147,6 @@ FIXTURE_CONFIG_JSON_SCHEMA = {
                 "kind": {
                     "const": "icecast",
                     "default": "icecast",
-                    "enum": ["icecast"],
                     "title": "Kind",
                     "type": "string",
                 },
@@ -275,7 +269,6 @@ FIXTURE_CONFIG_JSON_SCHEMA = {
                 "kind": {
                     "const": "shoutcast",
                     "default": "shoutcast",
-                    "enum": ["shoutcast"],
                     "title": "Kind",
                     "type": "string",
                 },
@@ -368,7 +361,7 @@ FIXTURE_CONFIG_JSON_SCHEMA = {
         },
         "database": {"$ref": "#/$defs/DatabaseConfig"},
         "rabbitmq": {
-            "allOf": [{"$ref": "#/$defs/RabbitMQConfig"}],
+            "$ref": "#/$defs/RabbitMQConfig",
             "default": {
                 "host": "localhost",
                 "port": 5672,

@@ -159,13 +159,14 @@ class WidgetHelper
      *
      * @param unknown $arr the array to search
      */
-    public static function findAndConvertPaths(&$arr)
+    public static function findAndConvertPaths(&$arr): void
     {
         foreach ($arr as &$a) {
             if (is_array($a)) {
                 if (array_key_exists('image_path', $a)) {
-                    $a['image_path'] = $a['image_path'] && $a['image_path'] !== '' ?
-                        Config::getPublicUrl() . 'api/show-logo?id=' . $a['id'] : '';
+                    $a['image_path'] = $a['image_path'] && $a['image_path'] !== ''
+                        ? Config::getPublicUrl() . 'api/show-logo?id=' . $a['id']
+                        : '';
                 } else {
                     self::findAndConvertPaths($a);
                 }

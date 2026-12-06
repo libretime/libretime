@@ -23,6 +23,14 @@ final class Application_Model_Scheduler
 
     private $checkUserPermissions = true;
 
+    /**
+     * Files picked this pass with their approximate airing slot, consumed by
+     * later smart blocks in the same pass that have an lptime criterion.
+     *
+     * @var array<int, array{id:int, slot:DateTime}>
+     */
+    private $scheduledInPassPicks = [];
+
     public function __construct($checkUserPermissions = true)
     {
         $this->con = Propel::getConnection(CcSchedulePeer::DATABASE_NAME);
@@ -49,12 +57,12 @@ final class Application_Model_Scheduler
         $this->crossfadeDuration = Application_Model_Preference::GetDefaultCrossfadeDuration();
     }
 
-    public function setCheckUserPermissions($value)
+    public function setCheckUserPermissions($value): void
     {
         $this->checkUserPermissions = $value;
     }
 
-    private function validateItemMove($itemsToMove, $destination)
+    private function validateItemMove($itemsToMove, $destination): void
     {
         $destinationInstanceId = $destination['instance'];
         $destinationCcShowInstance = CcShowInstancesQuery::create()
@@ -86,7 +94,7 @@ final class Application_Model_Scheduler
     *
     * @param array $items, an array containing pks of cc_schedule items.
     */
-    private function validateRequest($items, $addRemoveAction = false, $cancelShow = false)
+    private function validateRequest($items, $addRemoveAction = false, $cancelShow = false): void
     {
         // $items is where tracks get inserted (they are schedule locations)
 
@@ -192,7 +200,7 @@ final class Application_Model_Scheduler
         }
     }
 
-    private function validateMediaItems($mediaItems)
+    private function validateMediaItems($mediaItems): bool
     {
         foreach ($mediaItems as $mediaItem) {
             $id = $mediaItem['id'];
@@ -212,13 +220,15 @@ final class Application_Model_Scheduler
      * @param $type
      * @param $show
      *
-     * @return $files
+     * @return mixed[]
      */
-    private function retrieveMediaFiles($id, $type, $show)
+    private function retrieveMediaFiles($id, $type, $show, ?DateTime $slotStart = null): array
     {
         // if there is a show we need to set a show limit to pass to smart blocks in case they use time remaining
         $showInstance = new Application_Model_ShowInstance($show);
         $showLimit = $showInstance->getSecondsRemaining();
+        // prefer the actual slot so lptime criteria anchor to airtime, not wallclock now
+        $showStart = $slotStart ?: $showInstance->getShowInstanceStart(null);
         $originalShowLimit = $showLimit;
 
         $files = [];
@@ -244,6 +254,7 @@ final class Application_Model_Scheduler
             $data['fadein'] = Application_Model_Preference::GetDefaultFadeIn();
             $data['fadeout'] = Application_Model_Preference::GetDefaultFadeOut();
 
+            $this->trackInPassPick((int) $id, $showStart, $files);
             $files[] = $data;
         } elseif ($type === 'playlist') {
             $pl = new Application_Model_Playlist($id);
@@ -259,6 +270,7 @@ final class Application_Model_Scheduler
                     $data['fadein'] = $plItem['fadein'];
                     $data['fadeout'] = $plItem['fadeout'];
                     $data['type'] = 0;
+                    $this->trackInPassPick((int) $plItem['item_id'], $showStart, $files);
                     $files[] = $data;
                 } elseif ($plItem['type'] == 1) {
                     $data['id'] = $plItem['item_id'];
@@ -281,12 +293,17 @@ final class Application_Model_Scheduler
                             $data['fadein'] = $track['fadein'];
                             $data['fadeout'] = $track['fadeout'];
                             $data['type'] = 0;
+                            $this->trackInPassPick((int) $track['item_id'], $showStart, $files);
                             $files[] = $data;
                         }
                     } else {
                         $defaultFadeIn = Application_Model_Preference::GetDefaultFadeIn();
                         $defaultFadeOut = Application_Model_Preference::GetDefaultFadeOut();
-                        $dynamicFiles = $bl->getListOfFilesUnderLimit($showLimit);
+
+                        // block start = overall slot + duration of items already staged
+                        $blockStart = (clone $showStart)->modify('+' . (int) round($this->timeLengthOfFiles($files)) . ' seconds');
+
+                        $dynamicFiles = $bl->getListOfFilesUnderLimit($showLimit, $blockStart, $this->scheduledInPassPicks);
                         foreach ($dynamicFiles as $f) {
                             $fileId = $f['id'];
                             $file = CcFilesQuery::create()->findPk($fileId);
@@ -304,6 +321,7 @@ final class Application_Model_Scheduler
                                 $data['fadeout'] = $defaultFadeOut;
 
                                 $data['type'] = 0;
+                                $this->trackInPassPick((int) $file->getDbId(), $showStart, $files);
                                 $files[] = $data;
                             }
                         }
@@ -342,12 +360,13 @@ final class Application_Model_Scheduler
                     $data['fadein'] = $track['fadein'];
                     $data['fadeout'] = $track['fadeout'];
                     $data['type'] = 0;
+                    $this->trackInPassPick((int) $track['item_id'], $showStart, $files);
                     $files[] = $data;
                 }
             } else {
                 $defaultFadeIn = Application_Model_Preference::GetDefaultFadeIn();
                 $defaultFadeOut = Application_Model_Preference::GetDefaultFadeOut();
-                $dynamicFiles = $bl->getListOfFilesUnderLimit($showLimit);
+                $dynamicFiles = $bl->getListOfFilesUnderLimit($showLimit, $showStart, $this->scheduledInPassPicks);
                 foreach ($dynamicFiles as $f) {
                     $fileId = $f['id'];
                     $file = CcFilesQuery::create()->findPk($fileId);
@@ -365,6 +384,7 @@ final class Application_Model_Scheduler
                         $data['fadeout'] = $defaultFadeOut;
 
                         $data['type'] = 0;
+                        $this->trackInPassPick((int) $file->getDbId(), $showStart, $files);
                         $files[] = $data;
                     }
                 }
@@ -483,7 +503,7 @@ final class Application_Model_Scheduler
      *   This function recalculates the start/end times of items in a gapless show to
      *   account for crossfade durations.
      */
-    private function calculateCrossfades($instanceId)
+    private function calculateCrossfades($instanceId): void
     {
         Logging::info('adjusting start, end times of scheduled items to account for crossfades show instance #' . $instanceId);
         $instance = CcShowInstancesQuery::create()->findPk($instanceId);
@@ -521,7 +541,7 @@ final class Application_Model_Scheduler
      *   This function squeezes all items of a show together so that
      *   there are no gaps between them.
      */
-    public function removeGaps($showInstance, $exclude = null)
+    public function removeGaps($showInstance, $exclude = null): void
     {
         Logging::info('removing gaps from show instance #' . $showInstance);
 
@@ -562,7 +582,7 @@ final class Application_Model_Scheduler
      * @param mixed      $showInstance
      * @param null|mixed $exclude
      */
-    public function removeGaps2($showInstance, $exclude = null)
+    public function removeGaps2($showInstance, $exclude = null): void
     {
         $instance = CcShowInstancesQuery::create()->findPK($showInstance, $this->con);
         if (is_null($instance)) {
@@ -621,11 +641,14 @@ final class Application_Model_Scheduler
      * @param mixed $moveAction
      * @param mixed $adjustSched
      */
-    private function insertAfter($scheduleItems, $mediaItems, $filesToInsert = null, $adjustSched = true, $moveAction = false)
+    private function insertAfter($scheduleItems, $mediaItems, $filesToInsert = null, $adjustSched = true, $moveAction = false): void
     {
         try {
             // temporary fix for CC-5665
             set_time_limit(180);
+
+            // fresh in-pass tracker per insertAfter call
+            $this->scheduledInPassPicks = [];
 
             $affectedShowInstances = [];
 
@@ -666,8 +689,8 @@ final class Application_Model_Scheduler
                         Application_Common_Database::SINGLE
                     );
 
-                    $show_sql = 'SELECT * FROM cc_show WHERE id IN (' .
-                        'SELECT show_id FROM cc_show_instances WHERE id = ' . $ccSchedule['instance_id'] . ')';
+                    $show_sql = 'SELECT * FROM cc_show WHERE id IN ('
+                        . 'SELECT show_id FROM cc_show_instances WHERE id = ' . $ccSchedule['instance_id'] . ')';
                     $ccShow = Application_Common_Database::prepareAndExecute(
                         $show_sql,
                         [],
@@ -684,8 +707,8 @@ final class Application_Model_Scheduler
                         }
                     }
                 } else {
-                    $show_sql = 'SELECT * FROM cc_show WHERE id IN (' .
-                        'SELECT show_id FROM cc_show_instances WHERE id = ' . $schedule['instance'] . ')';
+                    $show_sql = 'SELECT * FROM cc_show WHERE id IN ('
+                        . 'SELECT show_id FROM cc_show_instances WHERE id = ' . $schedule['instance'] . ')';
                     $ccShow = Application_Common_Database::prepareAndExecute(
                         $show_sql,
                         [],
@@ -731,10 +754,10 @@ final class Application_Model_Scheduler
                          */
                         $pos = $ccSchedule['position'];
 
-                        $linkedItem_sql = 'SELECT ends FROM cc_schedule ' .
-                            "WHERE instance_id = {$instanceId} " .
-                            "AND position = {$pos} " .
-                            'AND playout_status != -1';
+                        $linkedItem_sql = 'SELECT ends FROM cc_schedule '
+                            . "WHERE instance_id = {$instanceId} "
+                            . "AND position = {$pos} "
+                            . 'AND playout_status != -1';
                         $linkedItemEnds = Application_Common_Database::prepareAndExecute(
                             $linkedItem_sql,
                             [],
@@ -745,8 +768,8 @@ final class Application_Model_Scheduler
                             // With dynamic smart blocks there may be different number of items in
                             // each show. In case the position does not exist we need to select
                             // the end time of the last position
-                            $maxPos_sql = 'SELECT max(position) from cc_schedule ' .
-                                "WHERE instance_id = {$instanceId}";
+                            $maxPos_sql = 'SELECT max(position) from cc_schedule '
+                                . "WHERE instance_id = {$instanceId}";
                             $pos = Application_Common_Database::prepareAndExecute(
                                 $maxPos_sql,
                                 [],
@@ -758,10 +781,10 @@ final class Application_Model_Scheduler
                                 $pos = 0;
                                 $nextStartDT = new DateTime($instance->getDbStarts(), new DateTimeZone('UTC'));
                             } else {
-                                $linkedItem_sql = 'SELECT ends FROM cc_schedule ' .
-                                    "WHERE instance_id = {$instanceId} " .
-                                    "AND position = {$pos} " .
-                                    'AND playout_status != -1';
+                                $linkedItem_sql = 'SELECT ends FROM cc_schedule '
+                                    . "WHERE instance_id = {$instanceId} "
+                                    . "AND position = {$pos} "
+                                    . 'AND playout_status != -1';
                                 $linkedItemEnds = Application_Common_Database::prepareAndExecute(
                                     $linkedItem_sql,
                                     [],
@@ -827,9 +850,10 @@ final class Application_Model_Scheduler
                     if (is_null($filesToInsert)) {
                         $filesToInsert = [];
                         foreach ($mediaItems as $media) {
+                            $slotCursor = (clone $nextStartDT)->modify('+' . (int) round($this->timeLengthOfFiles($filesToInsert)) . ' seconds');
                             $filesToInsert = array_merge(
                                 $filesToInsert,
-                                $this->retrieveMediaFiles($media['id'], $media['type'], $schedule['instance'])
+                                $this->retrieveMediaFiles($media['id'], $media['type'], $schedule['instance'], $slotCursor)
                             );
                         }
                     }
@@ -848,8 +872,8 @@ final class Application_Model_Scheduler
                             $adjustFromDT = clone $nextStartDT;
                             $doUpdate = true;
 
-                            $movedItem_sql = 'SELECT * FROM cc_schedule ' .
-                                'WHERE id = ' . $file['sched_id'];
+                            $movedItem_sql = 'SELECT * FROM cc_schedule '
+                                . 'WHERE id = ' . $file['sched_id'];
                             $sched = Application_Common_Database::prepareAndExecute(
                                 $movedItem_sql,
                                 [],
@@ -869,9 +893,9 @@ final class Application_Model_Scheduler
                              * relative item is by its position
                              */
                             if ($linked) {
-                                $movedItem_sql = 'SELECT * FROM cc_schedule ' .
-                                    "WHERE position = {$originalPosition} " .
-                                    "AND instance_id = {$instanceId}";
+                                $movedItem_sql = 'SELECT * FROM cc_schedule '
+                                    . "WHERE position = {$originalPosition} "
+                                    . "AND instance_id = {$instanceId}";
 
                                 $sched = Application_Common_Database::prepareAndExecute(
                                     $movedItem_sql,
@@ -941,30 +965,30 @@ final class Application_Model_Scheduler
 
                         $endTimeDT = $this->findEndTime($nextStartDT, $file['cliplength']);
                         if ($doInsert) {
-                            $values[] = '(' .
-                                "'{$nextStartDT->format(DEFAULT_MICROTIME_FORMAT)}', " .
-                                "'{$endTimeDT->format(DEFAULT_MICROTIME_FORMAT)}', " .
-                                "'{$file['cuein']}', " .
-                                "'{$file['cueout']}', " .
-                                "'{$file['fadein']}', " .
-                                "'{$file['fadeout']}', " .
-                                "'{$file['cliplength']}', " .
-                                "{$pos}, " .
-                                "{$instanceId}, " .
-                                "{$fileId}, " .
-                                "{$streamId})";
+                            $values[] = '('
+                                . "'{$nextStartDT->format(DEFAULT_MICROTIME_FORMAT)}', "
+                                . "'{$endTimeDT->format(DEFAULT_MICROTIME_FORMAT)}', "
+                                . "'{$file['cuein']}', "
+                                . "'{$file['cueout']}', "
+                                . "'{$file['fadein']}', "
+                                . "'{$file['fadeout']}', "
+                                . "'{$file['cliplength']}', "
+                                . "{$pos}, "
+                                . "{$instanceId}, "
+                                . "{$fileId}, "
+                                . "{$streamId})";
                         } elseif ($doUpdate) {
-                            $update_sql = 'UPDATE cc_schedule SET ' .
-                                "starts = '{$nextStartDT->format(DEFAULT_MICROTIME_FORMAT)}', " .
-                                "ends = '{$endTimeDT->format(DEFAULT_MICROTIME_FORMAT)}', " .
-                                "cue_in = '{$file['cuein']}', " .
-                                "cue_out = '{$file['cueout']}', " .
-                                "fade_in = '{$file['fadein']}', " .
-                                "fade_out = '{$file['fadeout']}', " .
-                                "clip_length = '{$file['cliplength']}', " .
-                                "position = {$pos}, " .
-                                "instance_id = {$instanceId} " .
-                                "WHERE id = {$sched['id']}";
+                            $update_sql = 'UPDATE cc_schedule SET '
+                                . "starts = '{$nextStartDT->format(DEFAULT_MICROTIME_FORMAT)}', "
+                                . "ends = '{$endTimeDT->format(DEFAULT_MICROTIME_FORMAT)}', "
+                                . "cue_in = '{$file['cuein']}', "
+                                . "cue_out = '{$file['cueout']}', "
+                                . "fade_in = '{$file['fadein']}', "
+                                . "fade_out = '{$file['fadeout']}', "
+                                . "clip_length = '{$file['cliplength']}', "
+                                . "position = {$pos}, "
+                                . "instance_id = {$instanceId} "
+                                . "WHERE id = {$sched['id']}";
 
                             Application_Common_Database::prepareAndExecute(
                                 $update_sql,
@@ -977,10 +1001,10 @@ final class Application_Model_Scheduler
                         ++$pos;
                     } // all files have been inserted/moved
                     if ($doInsert) {
-                        $insert_sql = 'INSERT INTO cc_schedule ' .
-                            '(starts, ends, cue_in, cue_out, fade_in, fade_out, ' .
-                            'clip_length, position, instance_id, file_id, stream_id) VALUES ' .
-                            implode(',', $values) . ' RETURNING id';
+                        $insert_sql = 'INSERT INTO cc_schedule '
+                            . '(starts, ends, cue_in, cue_out, fade_in, fade_out, '
+                            . 'clip_length, position, instance_id, file_id, stream_id) VALUES '
+                            . implode(',', $values) . ' RETURNING id';
 
                         $stmt = $this->con->prepare($insert_sql);
                         if ($stmt->execute()) {
@@ -1005,9 +1029,9 @@ final class Application_Model_Scheduler
                     }
 
                     if ($adjustSched === true) {
-                        $followingItems_sql = 'SELECT * FROM cc_schedule ' .
-                            "WHERE starts >= '{$initalStartDT->format(DEFAULT_MICROTIME_FORMAT)}' " .
-                            "AND instance_id = {$instanceId} ";
+                        $followingItems_sql = 'SELECT * FROM cc_schedule '
+                            . "WHERE starts >= '{$initalStartDT->format(DEFAULT_MICROTIME_FORMAT)}' "
+                            . "AND instance_id = {$instanceId} ";
                         if (count($excludeIds) > 0) {
                             $followingItems_sql .= 'AND id NOT IN (' . implode(',', $excludeIds) . ') ';
                         }
@@ -1022,11 +1046,11 @@ final class Application_Model_Scheduler
                         foreach ($followingSchedItems as $item) {
                             $endTimeDT = $this->findEndTime($nextStartDT, $item['clip_length']);
                             $endTimeDT = $this->findTimeDifference($endTimeDT, $this->crossfadeDuration);
-                            $update_sql = 'UPDATE cc_schedule SET ' .
-                                "starts = '{$nextStartDT->format(DEFAULT_MICROTIME_FORMAT)}', " .
-                                "ends = '{$endTimeDT->format(DEFAULT_MICROTIME_FORMAT)}', " .
-                                "position = {$pos} " .
-                                "WHERE id = {$item['id']}";
+                            $update_sql = 'UPDATE cc_schedule SET '
+                                . "starts = '{$nextStartDT->format(DEFAULT_MICROTIME_FORMAT)}', "
+                                . "ends = '{$endTimeDT->format(DEFAULT_MICROTIME_FORMAT)}', "
+                                . "position = {$pos} "
+                                . "WHERE id = {$item['id']}";
                             Application_Common_Database::prepareAndExecute(
                                 $update_sql,
                                 [],
@@ -1083,7 +1107,7 @@ final class Application_Model_Scheduler
         }
     }
 
-    private function updateMovedItem() {}
+    private function updateMovedItem(): void {}
 
     private function getInstances($instanceId)
     {
@@ -1100,7 +1124,7 @@ final class Application_Model_Scheduler
      * @param array $scheduleItems (schedule_id and instance_id it belongs to)
      * @param array $mediaItems (file|block|playlist|webstream)
      */
-    public function scheduleAfter($scheduleItems, $mediaItems, $adjustSched = true)
+    public function scheduleAfter($scheduleItems, $mediaItems, $adjustSched = true): void
     {
         $this->con->beginTransaction();
 
@@ -1152,7 +1176,7 @@ final class Application_Model_Scheduler
      * @param array $selectedItem
      * @param array $afterItem
      */
-    public function moveItem($selectedItems, $afterItems, $adjustSched = true)
+    public function moveItem($selectedItems, $afterItems, $adjustSched = true): void
     {
         // $startProfile = microtime(true);
 
@@ -1241,7 +1265,7 @@ final class Application_Model_Scheduler
         }
     }
 
-    public function removeItems($scheduledItems, $adjustSched = true, $cancelShow = false)
+    public function removeItems($scheduledItems, $adjustSched = true, $cancelShow = false): void
     {
         $showInstances = [];
         $this->con->beginTransaction();
@@ -1344,13 +1368,27 @@ final class Application_Model_Scheduler
     }
 
     // This is used to determine the duration of a files array
-    public function timeLengthOfFiles($files)
+    public function timeLengthOfFiles($files): float
     {
         return array_reduce(
             $files,
-            fn ($acc, $file) => $acc + Application_Common_DateHelper::playlistTimeToSeconds($file['cliplength']),
+            fn ($acc, $file): float|int => $acc + Application_Common_DateHelper::playlistTimeToSeconds($file['cliplength']),
             0.0
         );
+    }
+
+    /**
+     * Record a pick so later smart blocks in the same pass see it via their
+     * lptime exclusion window. Slot is $showStart + duration of $filesBefore.
+     *
+     * @param array<int, array<string, mixed>> $filesBefore
+     */
+    private function trackInPassPick(int $fileId, DateTime $showStart, array $filesBefore): void
+    {
+        $this->scheduledInPassPicks[] = [
+            'id' => $fileId,
+            'slot' => (clone $showStart)->modify('+' . (int) round($this->timeLengthOfFiles($filesBefore)) . ' seconds'),
+        ];
     }
 
     /*
@@ -1358,7 +1396,7 @@ final class Application_Model_Scheduler
      *
      * @param $p_id id of the show instance to cancel.
      */
-    public function cancelShow($p_id)
+    public function cancelShow($p_id): void
     {
         $this->con->beginTransaction();
 

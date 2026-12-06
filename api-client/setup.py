@@ -1,6 +1,6 @@
 from setuptools import find_packages, setup
 
-version = "4.4.0"  # x-release-please-version
+version = "4.5.0"  # x-release-please-version
 
 setup(
     name="libretime-api-client",
@@ -16,10 +16,10 @@ setup(
     license="AGPLv3",
     packages=find_packages(exclude=["*tests*", "*fixtures*"]),
     package_data={"": ["py.typed"]},
-    python_requires=">=3.8",
+    python_requires=">=3.11",
     install_requires=[
         "python-dateutil>=2.8.1,<2.10",
-        "requests>=2.32.2,<2.33",
+        "requests>=2.32.2,<2.35",
     ],
     extras_require={
         "dev": [

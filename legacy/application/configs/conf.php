@@ -115,6 +115,7 @@ class Schema implements ConfigurationInterface
             /**/->scalarNode('groups_header')->defaultValue('Remote-Groups')->end()
             /**/->scalarNode('email_header')->defaultValue('Remote-Email')->end()
             /**/->scalarNode('name_header')->defaultValue('Remote-Name')->end()
+            /**/->scalarNode('group_separator')->defaultValue(',')->end()
             /**/->scalarNode('proxy_ip')->end()
             /**/->scalarNode('locale')->defaultValue('en-US')->end()
             /**/->arrayNode('group_map')->children()
@@ -432,11 +433,13 @@ class Config
         $version = LIBRETIME_MAJOR_VERSION;
 
         foreach ([ROOT_PATH, dirname(ROOT_PATH)] as $path) {
-            $content = @file_get_contents($path . '/VERSION');
-            if ($content) {
-                $version = trim($content);
+            if (file_exists($path . '/VERSION')) {
+                $content = @file_get_contents($path . '/VERSION');
+                if ($content) {
+                    $version = trim($content);
 
-                break;
+                    break;
+                }
             }
         }
 
