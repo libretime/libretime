@@ -95,3 +95,19 @@ def test_copy_file_redownloads_stale_partial_cache_entry(tmp_path):
 
     assert event.file_ready is True
     assert event.local_filepath.read_bytes() == b"y" * 200
+
+
+def test_copy_file_uses_complete_cache_entry_without_downloading(tmp_path):
+    """
+    The healthy fast path: a cached file of exactly the expected size is
+    played as-is, and the API download is never touched.
+    """
+    event = _event(tmp_path, filesize=200)
+    event.local_filepath.write_bytes(b"c" * 200)
+    api_client = _api([b"y" * 200])
+
+    PypoFile(Queue(), api_client).copy_file(event)
+
+    assert event.file_ready is True
+    assert event.local_filepath.read_bytes() == b"c" * 200
+    api_client.download_file.assert_not_called()
