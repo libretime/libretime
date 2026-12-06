@@ -14,6 +14,8 @@ tools/pr-review/pr up    3178     # docker compose up -d --build (first build is
 tools/pr-review/pr setup 3178     # one-time: legacy build + api migrate (+ createsuperuser via `pr run`)
 tools/pr-review/pr ui    3178     # URLs (nginx :12848-style window derived from PR number)
 tools/pr-review/pr test  3178 playout   # CI-identical unit suite in the libretime-dev image
+tools/pr-review/pr hooks 3178           # repo pre-commit gates over the PR diff (venv +
+                                        #   hook envs cached in .pr-review-cache)
 tools/pr-review/pr logs  3178 liquidsoap
 tools/pr-review/pr clean 3178     # down -v + worktree + branch gone
 ```
@@ -37,6 +39,13 @@ tools/pr-review/pr clean 3178     # down -v + worktree + branch gone
   disposable) forces *every* service to `build:` from the PR tree. The
   stock dev override only builds playout/liquidsoap/analyzer — reviewing
   an api/legacy PR against ghcr `latest` would review the wrong code.
+- **`pr hooks` exists because LibreTime has three separate "generated files must
+  be committed" regimes** (Propel artifacts for PHP, `assets.json` checksums for
+  legacy JS, the OpenAPI schema) and CI fails each in its own job. This runs the
+  pre-commit layer against the PR diff — run it before pushing to convert
+  "CI told me to reformat" into a clean first pass. (The php-cs-fixer/rector
+  layer is legacy.yml's own `make lint`/`rector-check`; run those with
+  `pr run <n> legacy make lint`.)
 - **`pr test` uses the project's own CI image and make target**
   (`libretime-dev:bookworm`, `make test`), so "green locally" means
   "green in CI", not "green on my laptop".

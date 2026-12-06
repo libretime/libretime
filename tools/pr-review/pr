@@ -8,6 +8,7 @@
 #   pr sync  <num>    merge origin/main into the local pr branch (fixes stale-branch builds)
 #   pr setup <num>    one-time: legacy build, api migrate, create superuser
 #   pr test  <num> <component>   run a component's CI test suite (api|playout|analyzer|shared)
+#   pr hooks <num>    run the repo's pre-commit hooks over the PR diff (CI-identical gates)
 #   pr ui    <num>    print the URLs for this review
 #   pr logs  <num> [service]     follow logs
 #   pr down  <num>    stop stack (keep volumes)
@@ -157,6 +158,27 @@ case "${1:-}" in
         -e LIBRETIME_DATABASE_HOST=postgres -e LIBRETIME_DATABASE_USER=libretime \
         -e LIBRETIME_DATABASE_PASSWORD=*** \
         ghcr.io/libretime/libretime-dev:bookworm make test )
+    ;;
+  hooks)
+    n=${2:?usage: pr hooks <num>}
+    # CI runs pre-commit; we scope to the PR diff. Runs as your uid with the
+    # repo mounted at its absolute path (pre-commit's docker_image hooks
+    # re-mount the same paths, and the worktree needs its .gitdir link at
+    # $ROOT). The host cache dir keeps the venv + hook envs warm; docker
+    # socket is mounted for the shfmt/shellcheck hooks.
+    cache="$(dirname "$ROOT")/libretime-pr-review-cache"
+    mkdir -p "$cache"
+    ( cd "$(wt "$n")" && docker run --rm --user "$(id -u):$(id -g)" \
+        -e HOME="$cache" \
+        -v "$(wt "$n"):$(wt "$n")" -v "$ROOT:$ROOT" \
+        -v "$cache:$cache" \
+        -v /var/run/docker.sock:/var/run/docker.sock \
+        -w "$(wt "$n")" --entrypoint bash ghcr.io/libretime/libretime-dev:bookworm -c '
+          PC="$HOME/pc-venv/bin/pre-commit"
+          [ -x "$PC" ] || { python3 -m venv "$HOME/pc-venv" && "$HOME/pc-venv/bin/pip" install -q pre-commit; }
+          "$PC" run --from-ref origin/main --to-ref HEAD' )
+    echo "--- worktree status (commit any hook output, then push) ---"
+    git -C "$(wt "$n")" status --short
     ;;
   ui)
     n=${2:?usage: pr ui <num>}
