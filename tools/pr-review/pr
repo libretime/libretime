@@ -102,7 +102,12 @@ case "${1:-}" in
     # reset the worktree to the fetched head when nothing is being merged
     if [ -d "$(wt "$n")/.git" ] || [ -f "$(wt "$n")/.git" ]; then
       ( cd "$(wt "$n")" && git merge --quiet --abort 2>/dev/null || true
-        if [ -z "$(git status --porcelain)" ]; then git reset --hard -q "pr-${n}"; fi ) || true
+        if [ -z "$(git status --porcelain)" ]; then git reset --hard -q "pr-${n}"
+        else
+          echo "WARNING: worktree is DIRTY - kept local changes; files may not"
+          echo "         match the fetched head (git status to inspect,"
+          echo "         'pr clean ${n}' then re-fetch for a faithful review)."
+        fi ) || true
     fi
     write_override "$n"
     echo "worktree: $(wt "$n")  (branch pr-${n})"
