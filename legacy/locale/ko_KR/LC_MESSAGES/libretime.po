@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LibreTime\n"
 "Report-Msgid-Bugs-To: https://github.com/libretime/libretime/issues\n"
-"POT-Creation-Date: 2026-09-28 06:22+0000\n"
+"POT-Creation-Date: 2026-12-07 09:30+0000\n"
 "PO-Revision-Date: 2015-09-05 08:33+0000\n"
 "Last-Translator: Daniel James <daniel@64studio.com>\n"
 "Language-Team: Korean (Korea)\n"
@@ -3828,51 +3828,51 @@ msgstr "국가 선택"
 msgid "livestream"
 msgstr ""
 
-#: application/models/Scheduler.php:79
+#: application/models/Scheduler.php:87
 msgid "Cannot move items out of linked shows"
 msgstr "링크 쇼에서 아이템을 분리 할수 없습니다"
 
-#: application/models/Scheduler.php:125
+#: application/models/Scheduler.php:133
 msgid "The schedule you're viewing is out of date! (sched mismatch)"
 msgstr "현재 보고 계신 스케쥴이 맞지 않습니다(sched mismatch)"
 
-#: application/models/Scheduler.php:130
+#: application/models/Scheduler.php:138
 msgid "The schedule you're viewing is out of date! (instance mismatch)"
 msgstr "현재 보고 계신 스케쥴이 맞지 않습니다(instance mismatch)"
 
-#: application/models/Scheduler.php:138 application/models/Scheduler.php:493
-#: application/models/Scheduler.php:531 application/models/Scheduler.php:570
+#: application/models/Scheduler.php:146 application/models/Scheduler.php:512
+#: application/models/Scheduler.php:550 application/models/Scheduler.php:589
 msgid "The schedule you're viewing is out of date!"
 msgstr "현재 보고 계신 스케쥴이 맞지 않습니다"
 
-#: application/models/Scheduler.php:147
+#: application/models/Scheduler.php:155
 #, php-format
 msgid "You are not allowed to schedule show %s."
 msgstr "쇼를 스케쥴 할수 있는 권한이 없습니다 %s."
 
-#: application/models/Scheduler.php:151
+#: application/models/Scheduler.php:159
 msgid "You cannot add files to recording shows."
 msgstr "녹화 쇼에는 파일을 추가 할수 없습니다"
 
-#: application/models/Scheduler.php:157
+#: application/models/Scheduler.php:165
 #, php-format
 msgid "The show %s is over and cannot be scheduled."
 msgstr "지난 쇼(%s)에 더이상 스케쥴을 할수 없스니다"
 
-#: application/models/Scheduler.php:165
+#: application/models/Scheduler.php:173
 #, php-format
 msgid "The show %s has been previously updated!"
 msgstr "쇼 %s 업데이트 되었습니다!"
 
-#: application/models/Scheduler.php:187
+#: application/models/Scheduler.php:195
 msgid "Content in linked shows cannot be changed while on air!"
 msgstr ""
 
-#: application/models/Scheduler.php:202
+#: application/models/Scheduler.php:210
 msgid "Cannot schedule a playlist that contains missing files."
 msgstr ""
 
-#: application/models/Scheduler.php:230 application/models/Scheduler.php:322
+#: application/models/Scheduler.php:239 application/models/Scheduler.php:339
 msgid "A selected File does not exist!"
 msgstr "선택하신 파일이 존재 하지 않습니다"
 

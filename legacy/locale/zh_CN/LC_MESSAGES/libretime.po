@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LibreTime\n"
 "Report-Msgid-Bugs-To: https://github.com/libretime/libretime/issues\n"
-"POT-Creation-Date: 2026-09-28 06:22+0000\n"
+"POT-Creation-Date: 2026-12-07 09:30+0000\n"
 "PO-Revision-Date: 2025-02-11 19:01+0000\n"
 "Last-Translator: Monstorix <monstorix@outlook.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://hosted.weblate.org/projects/libretime/legacy/zh_Hans/>\n"
@@ -3844,51 +3844,51 @@ msgstr "选择国家与地区"
 msgid "livestream"
 msgstr "直播串流"
 
-#: application/models/Scheduler.php:79
+#: application/models/Scheduler.php:87
 msgid "Cannot move items out of linked shows"
 msgstr "不能从已经链接的节目里移出项目"
 
-#: application/models/Scheduler.php:125
+#: application/models/Scheduler.php:133
 msgid "The schedule you're viewing is out of date! (sched mismatch)"
 msgstr "您正浏览的节目日程表已过期！（节目安排不匹配）"
 
-#: application/models/Scheduler.php:130
+#: application/models/Scheduler.php:138
 msgid "The schedule you're viewing is out of date! (instance mismatch)"
 msgstr "您正浏览的节目日程表已过期！（单期栏目不匹配）"
 
-#: application/models/Scheduler.php:138 application/models/Scheduler.php:493
-#: application/models/Scheduler.php:531 application/models/Scheduler.php:570
+#: application/models/Scheduler.php:146 application/models/Scheduler.php:512
+#: application/models/Scheduler.php:550 application/models/Scheduler.php:589
 msgid "The schedule you're viewing is out of date!"
 msgstr "您正浏览的节目日程表已过期！"
 
-#: application/models/Scheduler.php:147
+#: application/models/Scheduler.php:155
 #, php-format
 msgid "You are not allowed to schedule show %s."
 msgstr "您没有权限安排节目 %s 。"
 
-#: application/models/Scheduler.php:151
+#: application/models/Scheduler.php:159
 msgid "You cannot add files to recording shows."
 msgstr "不能将文件添加到正在录制的节目。"
 
-#: application/models/Scheduler.php:157
+#: application/models/Scheduler.php:165
 #, php-format
 msgid "The show %s is over and cannot be scheduled."
 msgstr "节目 %s 已结束，不能再次添加任何内容。"
 
-#: application/models/Scheduler.php:165
+#: application/models/Scheduler.php:173
 #, php-format
 msgid "The show %s has been previously updated!"
 msgstr "节目 %s 已经在其他位置更新！"
 
-#: application/models/Scheduler.php:187
+#: application/models/Scheduler.php:195
 msgid "Content in linked shows cannot be changed while on air!"
 msgstr "节目广播期间您无法更改链式重播节目的内容！"
 
-#: application/models/Scheduler.php:202
+#: application/models/Scheduler.php:210
 msgid "Cannot schedule a playlist that contains missing files."
 msgstr "无法排播包含丢失文件的播放列表。"
 
-#: application/models/Scheduler.php:230 application/models/Scheduler.php:322
+#: application/models/Scheduler.php:239 application/models/Scheduler.php:339
 msgid "A selected File does not exist!"
 msgstr "某个选中的文件不存在！"
 
