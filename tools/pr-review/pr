@@ -11,6 +11,8 @@
 #   pr hooks <num>    run the repo's pre-commit hooks over the PR diff (CI-identical gates)
 #   pr push  <num>    push THIS worktree's branch to the robbt fork (name resolved, not typed)
 #   pr ui    <num>    print the URLs for this review
+#   pr seed  <num>    build the KLBI-LT demo station into the running stack
+#                     (env: DEMO_SEED=/path/to/demo_seed.py, PR_SEED_USER/PASS)
 #   pr logs  <num> [service]     follow logs
 #   pr down  <num>    stop stack (keep volumes)
 #   pr clean <num>    down -v + remove worktree and branch
@@ -218,6 +220,23 @@ case "${1:-}" in
     echo "mailpit   http://localhost:$((base+9))"
     echo "psql      localhost:$((base+6)) libretime/libretime"
     ;;
+  seed)
+    n=${2:?usage: pr seed <num> [extra demo_seed.py args...]}
+    shift 2
+    base=$((10000 + (10#$n % 200) * 16))
+    ds="${DEMO_SEED:-}"
+    for c in "$ds" "$(dirname "$ROOT")/libretime-demo-seed/tools/demo-seed/demo_seed.py" \
+             "$ROOT/tools/demo-seed/demo_seed.py"; do
+      [ -n "$c" ] && [ -f "$c" ] && { ds=$c; break; }
+    done
+    [ -f "$ds" ] || { echo "demo_seed.py not found (merge feat/demo-seed or set DEMO_SEED=/path)"; exit 1; }
+    python3 "$ds" --url "http://localhost:${base}" \
+      --user "${PR_SEED_USER:-admin}" --password "${PR_SEED_PASS:-libretime}" \
+      --container "$(proj "$n")-legacy-1" --pg "$(proj "$n")-postgres-1" \
+      all "$@"
+    echo "station live: http://localhost:${base} - Calendar shows the 24/7 grid;"
+    echo "scenario: pr seed ${n} --help via demo_seed.py scenario repeat-filler-hang (disarm after!)"
+    ;;
   logs) n=${2:?usage: pr logs <num> [service]}; shift 2; compose "$n" logs -f "$@" ;;
   down) compose "${2:?}" down ;;
   clean)
@@ -235,5 +254,5 @@ case "${1:-}" in
     n=${2:?usage: pr run <num> <service> <cmd...>}; s=${3:?}; shift 3
     compose "$n" run --rm "$s" "$@"
     ;;
-  *) sed -n '3,17p' "$0" ;;
+  *) sed -n '3,19p' "$0" ;;
 esac
