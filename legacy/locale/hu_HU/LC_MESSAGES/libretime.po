@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LibreTime\n"
 "Report-Msgid-Bugs-To: https://github.com/libretime/libretime/issues\n"
-"POT-Creation-Date: 2026-09-28 06:22+0000\n"
+"POT-Creation-Date: 2026-12-07 09:30+0000\n"
 "PO-Revision-Date: 2021-12-27 20:52+0000\n"
 "Last-Translator: f3rr31 <5920873@disroot.org>\n"
 "Language-Team: Hungarian <https://hosted.weblate.org/projects/libretime/legacy/hu/>\n"
@@ -3858,51 +3858,51 @@ msgstr "Ország kiválasztása"
 msgid "livestream"
 msgstr "élő adásfolyam"
 
-#: application/models/Scheduler.php:79
+#: application/models/Scheduler.php:87
 msgid "Cannot move items out of linked shows"
 msgstr "Nem tud áthelyezni elemeket a kapcsolódó műsorokból"
 
-#: application/models/Scheduler.php:125
+#: application/models/Scheduler.php:133
 msgid "The schedule you're viewing is out of date! (sched mismatch)"
 msgstr "A megtekintett ütemterv elavult! (ütem eltérés)"
 
-#: application/models/Scheduler.php:130
+#: application/models/Scheduler.php:138
 msgid "The schedule you're viewing is out of date! (instance mismatch)"
 msgstr "A megtekintett ütemterv elavult! (példány eltérés)"
 
-#: application/models/Scheduler.php:138 application/models/Scheduler.php:493
-#: application/models/Scheduler.php:531 application/models/Scheduler.php:570
+#: application/models/Scheduler.php:146 application/models/Scheduler.php:512
+#: application/models/Scheduler.php:550 application/models/Scheduler.php:589
 msgid "The schedule you're viewing is out of date!"
 msgstr "A megtekintett ütemterv időpontja elavult!"
 
-#: application/models/Scheduler.php:147
+#: application/models/Scheduler.php:155
 #, php-format
 msgid "You are not allowed to schedule show %s."
 msgstr "Nincs jogosultsága %s műsor ütemezéséhez."
 
-#: application/models/Scheduler.php:151
+#: application/models/Scheduler.php:159
 msgid "You cannot add files to recording shows."
 msgstr "Nem adhat hozzá fájlokat a rögzített műsorokhoz."
 
-#: application/models/Scheduler.php:157
+#: application/models/Scheduler.php:165
 #, php-format
 msgid "The show %s is over and cannot be scheduled."
 msgstr "A műsor %s véget ért és nem lehet ütemezni."
 
-#: application/models/Scheduler.php:165
+#: application/models/Scheduler.php:173
 #, php-format
 msgid "The show %s has been previously updated!"
 msgstr "%s műsor már korábban frissítve lett!"
 
-#: application/models/Scheduler.php:187
+#: application/models/Scheduler.php:195
 msgid "Content in linked shows cannot be changed while on air!"
 msgstr "A hivatkozott műsorok tartalma nem módosítható adás közben!"
 
-#: application/models/Scheduler.php:202
+#: application/models/Scheduler.php:210
 msgid "Cannot schedule a playlist that contains missing files."
 msgstr "Nem lehet ütemezni olyan lejátszási listát amely hiányzó fájlokat tartalmaz."
 
-#: application/models/Scheduler.php:230 application/models/Scheduler.php:322
+#: application/models/Scheduler.php:239 application/models/Scheduler.php:339
 msgid "A selected File does not exist!"
 msgstr "Egy kiválasztott fájl nem létezik!"
 
