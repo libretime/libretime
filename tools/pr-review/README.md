@@ -24,8 +24,8 @@ tools/pr-review/pr clean 3252   # down -v + worktree + branch gone
 ## The stale-base playbook (build fails with apt exit 100)
 
 Old branches build against distro images that have since moved to
-archive.debian.org — `apt update` fails with exit 100 and the *PR is not
-at fault*.
+archive.debian.org — `apt update` fails with exit 100 and the _PR is not
+at fault_.
 
 > Old branches, old bases: a long-lived branch may carry an out-of-date
 > `Dockerfile` (distro bases move — bullseye was archived at Debian's
@@ -33,24 +33,24 @@ at fault*.
 > build fails with apt exit 100, compare first: `grep -m1 slim- Dockerfile`
 > in the worktree vs `git show origin/main:Dockerfile` — and see the
 > dirty-worktree footgun below before concluding "the branch is broken."
-Three ways out, in order of preference:
+> Three ways out, in order of preference:
 
 1. **GitHub "Update branch" button** — when you have rights (your own PR,
    or the author enabled `maintainer_can_modify`; check
    `curl -s https://api.github.com/repos/libretime/libretime/pulls/<N>` →
-   `maintainer_can_modify`). This merges current main into the PR *for
-   real*: CI re-runs on the merged tree, and what you test is what
+   `maintainer_can_modify`). This merges current main into the PR _for
+   real_: CI re-runs on the merged tree, and what you test is what
    GitHub shows. Afterwards: `pr fetch <N>` again (it force-updates the
    ref) and `pr up <N>`.
 2. **`pr sync <N>`** — reviewer-local merge of `origin/main` into the
    worktree only, never pushed. Use when you can't (or shouldn't) touch
-   the contributor's branch. Say so in your review comment: *"tested
-   against a local merge of main"* — and never cite the original head
+   the contributor's branch. Say so in your review comment: _"tested
+   against a local merge of main"_ — and never cite the original head
    hash after syncing, it's no longer what ran.
 3. **Unit-level verification, no stack** — for small config/schema PRs,
    copy the changed file into ANY current healthy container and exercise
    the class directly (`docker cp pr-tree/legacy/application/configs/conf.php
-   <container>:/tmp/ && pr run <N> legacy php -r '…Processor->processConfiguration…'`).
+<container>:/tmp/ && pr run <N> legacy php -r '…Processor->processConfiguration…'`).
    Legacy files often have include-time deps (`conf.php` requires
    `/tmp/constants.php` and the `VENDOR_PATH` constant) — stub them, it
    takes one line.
@@ -84,7 +84,7 @@ Three ways out, in order of preference:
 - **No `gh` here, by design.** Read GitHub via the public API:
   `curl -s https://api.github.com/repos/libretime/libretime/pulls/<N>`
   (body, mergeable, `maintainer_can_modify`), `/issues/<N>/comments` and
-  `/pulls/<N>/reviews` for the conversation. All GitHub *writes* —
+  `/pulls/<N>/reviews` for the conversation. All GitHub _writes_ —
   comments, reviews, merges, Update-branch — are done manually by the
   maintainer; the harness drafts text, humans post it.
 - **`pr push`** resolves the branch from the target worktree and prints
@@ -100,11 +100,11 @@ Three ways out, in order of preference:
 
 - **Worktree per PR** at `../libretime-pr-<N>` — source-edit mounts in
   the dev compose apply to the PR's code, so `docker compose restart
-  api` picks up local tweaks mid-review.
+api` picks up local tweaks mid-review.
 - **Concurrent reviews are safe**: each PR gets its own compose project
   (`lr-pr-<N>`) and port window, so A/B is routine: reproduce a bug on
   one stack, verify the fix on another.
-- **The generated `docker-compose.pr-review.yml`** forces *every*
+- **The generated `docker-compose.pr-review.yml`** forces _every_
   service to `build:` from the PR tree. The stock dev override only
   builds playout/liquidsoap/analyzer — reviewing an api/legacy PR
   against ghcr `latest` would review the wrong code.
@@ -123,7 +123,7 @@ Three ways out, in order of preference:
 4. A failure is only attributable to the PR if you **A/B it**: run the
    same test on an unmodified main tree in the same environment (a
    second worktree at origin/main works fine) before writing it up.
-5. `pr up` + reproduce the PR's *scenario*, not just its tests. For
+5. `pr up` + reproduce the PR's _scenario_, not just its tests. For
    playout work: `pr logs <n> liquidsoap` interleaved with
    `pr logs <n> playout` is poor-man's liq-tap; telnet to the liquidsoap
    telnet port for live queue state.
