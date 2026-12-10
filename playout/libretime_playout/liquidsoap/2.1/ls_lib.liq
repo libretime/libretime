@@ -141,7 +141,7 @@ def input.http_restart(~id,~initial_url="http://dummy/url")
   # a fixed-latency buffer in front of it re-materialises a clocked source
   # for the metadata.map / fallback chain downstream (2.x self-latency
   # inputs may not sit after metadata.map directly).
-  source = audio_to_stereo(buffer(input.http(id=id, initial_url)))
+  source = audio_to_stereo(buffer(input.http(id=id, initial_url, start=false)))
 
   def stopped()
     "stopped" == list.hd(server.execute("#{id}.status"), default="")
