@@ -134,10 +134,14 @@ end
 #   fade using both cross() and switch().buffer=5.,max=15.,,autostart=false
 def input.http_restart(~id,~initial_url="http://dummy/url")
 
-  # LS 2.1's input.http manages its own (pending) latency, which makes it
-  # unacceptable to metadata.map/cross downstream ("may control its own
-  # latency"). buffer() re-materialises a fixed-latency audio source.
-  source = buffer(audio_to_stereo( mksafe(input.http(id=id,initial_url))))
+  # No mksafe: its fallback latches until the primary starts a NEW TRACK,
+  # so relay streams without track metadata play silence forever while the
+  # logs report a successful connection. No external buffer either: this
+  # input is ffmpeg-backed with its own buffer and self-sync clock; putting
+  # a fixed-latency buffer in front of it re-materialises a clocked source
+  # for the metadata.map / fallback chain downstream (2.x self-latency
+  # inputs may not sit after metadata.map directly).
+  source = audio_to_stereo(buffer(input.http(id=id, initial_url)))
 
   def stopped()
     "stopped" == list.hd(server.execute("#{id}.status"), default="")
