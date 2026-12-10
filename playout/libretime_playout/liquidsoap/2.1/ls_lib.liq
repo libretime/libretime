@@ -134,7 +134,10 @@ end
 #   fade using both cross() and switch().buffer=5.,max=15.,,autostart=false
 def input.http_restart(~id,~initial_url="http://dummy/url")
 
-  source = audio_to_stereo( mksafe(input.http(id=id,initial_url)))
+  # LS 2.1's input.http manages its own (pending) latency, which makes it
+  # unacceptable to metadata.map/cross downstream ("may control its own
+  # latency"). buffer() re-materialises a fixed-latency audio source.
+  source = buffer(audio_to_stereo( mksafe(input.http(id=id,initial_url))))
 
   def stopped()
     "stopped" == list.hd(server.execute("#{id}.status"), default="")

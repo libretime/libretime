@@ -124,5 +124,10 @@ class LiquidsoapConnection:
         buffer = buffer.strip(b"\n")
         message = buffer.decode("utf-8")
 
-        logger.debug("received %s", message)
+        # Any ERROR reply means the command silently did not happen;
+        # a DEBUG-only failure here cost a station its overnight stream.
+        if message.startswith("ERROR"):
+            logger.error("liquidsoap rejected command: %s", message)
+        else:
+            logger.debug("received %s", message)
         return message
