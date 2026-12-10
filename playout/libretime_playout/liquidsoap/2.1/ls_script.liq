@@ -140,11 +140,7 @@ def make_input_auth_handler(input_name)
     auth_handler
 end
 
-s = switch(id="switch:blank+schedule",
-            track_sensitive=false,
-            transitions=[transition_default, transition],
-            [({!schedule_streaming}, stream_queue), ({true}, default)]
-    )
+s = fallback(id="fb:blank+schedule", track_sensitive=false, [stream_queue, default])
 
 s = if input_show_port != 0 and input_show_mount != "" then
     input_show_source =
