@@ -106,4 +106,13 @@ Vagrant.configure('2') do |config|
     setup_nfs(config, 4)
     setup_libretime(os, 'debian.sh')
   end
+
+  config.vm.define 'bookworm' do |os|
+    os.vm.box = 'debian/bookworm64'
+    config.vm.provider 'virtualbox' do |v, override|
+      override.vm.box = 'bento/debian-12'
+    end
+    setup_nfs(config, 4)
+    setup_libretime(os, 'debian.sh')
+  end
 end
