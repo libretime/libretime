@@ -1,6 +1,12 @@
 # -*- mode: ruby -*-
 # vi: set ft=ruby :
 
+# Host-only network address for the private_network + installer public URL.
+# VirtualBox >= 7 only allows host-only addresses in 192.168.56.0/21 unless the
+# host admin opts into more via vbox/networks.conf (all platforms), so the
+# historical 192.168.10.100 fails to attach on fresh VirtualBox installs.
+VM_IP = '192.168.56.100'
+
 #
 # Tweak guest CPUS and MEMORY using:
 # export VAGRANT_NO_PORT_FORWARDING=true
@@ -48,7 +54,7 @@ Vagrant.configure('2') do |config|
 
   # NFS
   def setup_nfs(config, nfs_version = nil)
-    config.vm.network 'private_network', ip: '192.168.10.100'
+    config.vm.network 'private_network', ip: VM_IP
     nfs_path = '.'
 
     # NFS macOS support
@@ -80,7 +86,7 @@ Vagrant.configure('2') do |config|
     LIBRETIME_RABBITMQ_PASSWORD=libretime \
     bash install \
       --in-place \
-      http://192.168.10.100:8080
+      http://#{VM_IP}:8080
 
     installer/vagrant/post-install.sh
 
