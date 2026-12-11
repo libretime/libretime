@@ -82,7 +82,7 @@ server.register(namespace="sources",
 server.register(namespace="sources",
                 description="Stop webstream source",
                 "stop_web_stream",
-                fun (_) -> begin log("sources.stop_web_stream") web_stream_enabled := false "disabled" end)
+                fun (_) -> begin log("sources.stop_web_stream") web_stream_enabled := false ignore(server.execute("http.stop")) "disabled" end)
 
 server.register(namespace="web_stream",
                 description="Set the web stream id",

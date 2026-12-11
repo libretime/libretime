@@ -226,46 +226,21 @@ end
 # It does not take potential URL changes into account, as long as
 # they do not interrupt streaming (thanks to the HTTP buffer).
 def http_fallback(~http_input_id,~http,~default)
-
-  id = http_input_id
-
-  # We use a custom switching predicate to trigger switching (and thus,
-  # transitions) before the end of a track (rather, end of HTTP stream).
-  # It is complexified because we don't want to trigger switching when
-  # HTTP disconnects for just an instant, when changing URL: for that
-  # we use gracetime below.
-
-  def gracetime(~delay=3.,f)
-    last_true = ref(0.)
-    { if f() then
-        last_true := time()
-        true
-      else
-        time() < !last_true+delay
-      end }
-  end
-
-  def connected()
-    status = list.hd(server.execute("#{id}.status"), default="")
-    not(list.mem(status,["polling","stopped"]))
-  end
-  connected = gracetime(connected)
-
-  def to_live(a,b) =
-    log("TRANSITION to live")
-    add(normalize=false,
-        [fade.in(b),fade.out(a)])
-  end
-  def to_static(a,b) =
-    log("TRANSITION to static")
-    sequence([fade.out(a),fade.in(b)])
-  end
-
-  switch(
-    track_sensitive=false,
-    transitions=[to_live,to_static],
-    [(# make sure it is connected, and not buffering
-      {connected() and source.is_ready(http) and !web_stream_enabled}, http),
-     ({true},default)])
-
+  # Webstream override for the schedule, expressed purely through source
+  # readiness - the semantics this function has always intended (2011: the
+  # http input was autostart=false and could only ever be selected while
+  # playing; the flag and the telnet-status probing were later additions
+  # whose polarities fought each other):
+  #
+  #   - playout starts a stream with http.restart (connects: ready, wins)
+  #   - playout ends it with sources.stop_web_stream, which now also stops
+  #     the input (not ready: yields to the schedule again)
+  #   - drops and reconnects mid-stream are handled here without any
+  #     switch involvement: fallback re-selects the first *ready* child,
+  #     so the stream resumes the moment it does
+  #
+  # No predicates are evaluated at runtime: the behaviour is identical on
+  # every liquidsoap version whose switch/fallback re-selection policies
+  # differ (which is exactly what bit us between 1.4 and 2.x).
+  fallback(track_sensitive=false, [http, default])
 end
