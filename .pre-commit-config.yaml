@@ -76,7 +76,8 @@ repos:
       - id: shellcheck
         name: shellcheck
         language: docker_image
-        entry: koalaman/shellcheck --color=always --severity=warning
+        # :latest ships shellcheck nightlies; pin to the stable release tag.
+        entry: koalaman/shellcheck:stable --color=always --severity=warning
         types: [shell]
 
       - id: requirements.txt
