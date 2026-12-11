@@ -16,7 +16,7 @@ final class Application_Model_Scheduler
 
     private $epochNow;
     private $nowDT;
-    private $user;
+    private ?Application_Model_User $user;
 
     private $crossfadeDuration;
     private $applyCrossfades = true;
