@@ -9,6 +9,8 @@ fixtures_path = here
 
 FILE_INVALID_DRM = here / "invalid.wma"
 FILE_INVALID_TXT = here / "invalid.txt"
+FILE_INVALID_TRUNCATED = here / "s1-truncated.mp3"
+FILE_INVALID_BITROT = here / "s1-bitrot.mp3"
 
 Fixture = namedtuple(
     "Fixture",
