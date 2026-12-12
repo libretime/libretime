@@ -1710,22 +1710,33 @@ SQL;
                 }
             }
 
-            $scheduledSql = <<<'SQL'
-SELECT DISTINCT file_id
-FROM cc_schedule
-WHERE file_id IS NOT NULL
-  AND playout_status != -1
-  AND starts >= :threshold
-  AND starts <  :slot
-SQL;
-            $scheduledRows = Application_Common_Database::prepareAndExecute(
-                $scheduledSql,
-                [
-                    ':threshold' => $thresholdUtc->format(DEFAULT_MICROTIME_FORMAT),
-                    ':slot' => $slotBoundary->format(DEFAULT_MICROTIME_FORMAT),
-                ]
-            );
-            array_push($lptimeScopedExcludes, ...array_column($scheduledRows, 'file_id'));
+            // The exclusion runs inside SQL instead of being materialized
+            // as an id list: the previous shape scaled bind parameters with
+            // the criterion window ("last played 6 months ago" at a
+            // full-time station is thousands of ids per smartblock
+            // evaluation; Postgres' 65535 bind-parameter ceiling turns a
+            // long-enough rotation rule into a failed populate). The
+            // cc_schedule.starts index added with this logic serves the
+            // range scan. CUSTOM keeps the raw clause out of Propel's key
+            // parser, which reads qualified names inside parentheses as a
+            // join.
+            $con = Propel::getConnection(CcSchedulePeer::DATABASE_NAME);
+            // Only rows that will still be airing before the slot count:
+            // the lptime predicate owns history, so re-scanning finished
+            // rows here is double work (and the never-played rows among
+            // them — operator skips, cancelled takes — linger forever and
+            // suppress their files indefinitely). `ends > now` keeps both
+            // future picks AND the item currently on air, whose lptime is
+            // not written until playout reports it finished.
+            $nowUtc = new DateTime('now', new DateTimeZone('UTC'));
+            $scheduledClause = 'cc_files.id NOT IN (SELECT dup_sched.file_id FROM cc_schedule dup_sched'
+                . ' WHERE dup_sched.file_id IS NOT NULL'
+                . ' AND dup_sched.playout_status != -1'
+                . ' AND dup_sched.ends > ' . $con->quote($nowUtc->format(DEFAULT_MICROTIME_FORMAT))
+                . ' AND dup_sched.starts >= ' . $con->quote($thresholdUtc->format(DEFAULT_MICROTIME_FORMAT))
+                . ' AND dup_sched.starts < ' . $con->quote($slotBoundary->format(DEFAULT_MICROTIME_FORMAT))
+                . ')';
+            $qry->addAnd($qry->getNewCriterion('cc_files', $scheduledClause, Criteria::CUSTOM));
         }
 
         if (!empty($lptimeScopedExcludes)) {

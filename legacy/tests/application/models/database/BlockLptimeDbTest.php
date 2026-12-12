@@ -4,7 +4,7 @@
  * Tests for the lptime-scoped duplicate suppression in
  * Application_Model_Block::getListofFilesMeetCriteria — covers anchoring
  * relative dates to $showStartTime and excluding in-pass picks and
- * scheduled cc_schedule rows whose airtime falls in [threshold, slot).
+ * scheduled cc_schedule rows that will still air inside [threshold, slot).
  *
  * @internal
  *
@@ -67,11 +67,15 @@ class BlockLptimeDbTest extends Zend_Test_PHPUnit_DatabaseTestCase
         return $ids;
     }
 
-    private static function scheduleFile104(int $playoutStatus): void
+    private static function scheduleFile104(int $playoutStatus, ?DateTime $start = null): void
     {
+        $start = $start ?? new DateTime('2024-01-10 11:30:00', new DateTimeZone('UTC'));
+        $end = clone $start;
+        $end->modify('+1 minute');
+
         $sched = new CcSchedule();
-        $sched->setDbStarts('2024-01-10 11:30:00')
-            ->setDbEnds('2024-01-10 11:31:00')
+        $sched->setDbStarts($start->format('Y-m-d H:i:s'))
+            ->setDbEnds($end->format('Y-m-d H:i:s'))
             ->setDbFileId(104)
             ->setDbCueIn('00:00:00')
             ->setDbCueOut('00:01:00')
@@ -157,12 +161,17 @@ class BlockLptimeDbTest extends Zend_Test_PHPUnit_DatabaseTestCase
     {
         TestHelper::loginUser();
 
-        self::scheduleFile104(1);
+        // Seeded relative to the test clock: population runs shortly
+        // before airtime, so the live window is always in the future.
+        $slot = new DateTime('+2 hours', new DateTimeZone('UTC'));
+        self::scheduleFile104(1, new DateTime('+90 minutes', new DateTimeZone('UTC')));
 
         $block = $this->buildBlock(BlockModelData::getCriteriaLptimeBefore1Hour());
-        $files = $block->getListOfFilesUnderLimit(null, self::slotStart());
+        $files = $block->getListOfFilesUnderLimit(null, $slot);
 
-        $this->assertEquals([101, 103], self::extractIds($files));
+        // file 102's fixed 2024 lptime passes the slot-anchored predicate
+        // here; the exclusion under test is file 104 via its scheduled row.
+        $this->assertEquals([101, 102, 103], self::extractIds($files));
     }
 
     /**
@@ -173,7 +182,27 @@ class BlockLptimeDbTest extends Zend_Test_PHPUnit_DatabaseTestCase
     {
         TestHelper::loginUser();
 
-        self::scheduleFile104(-1);
+        $slot = new DateTime('+2 hours', new DateTimeZone('UTC'));
+        self::scheduleFile104(-1, new DateTime('+90 minutes', new DateTimeZone('UTC')));
+
+        $block = $this->buildBlock(BlockModelData::getCriteriaLptimeBefore1Hour());
+        $files = $block->getListOfFilesUnderLimit(null, $slot);
+
+        $this->assertEquals([101, 102, 103, 104], self::extractIds($files));
+    }
+
+    /**
+     * Finished cc_schedule rows must not suppress: lptime owns history,
+     * and rows that were scheduled but never played (operator skips,
+     * cancelled takes) linger in the table indefinitely — counting them
+     * lets dead rows suppress their files forever and made the exclusion
+     * re-read already-played history on every evaluation.
+     */
+    public function testFinishedScheduledRowsDoNotSuppress(): void
+    {
+        TestHelper::loginUser();
+
+        self::scheduleFile104(1); // fixed 2024 dates: long finished
 
         $block = $this->buildBlock(BlockModelData::getCriteriaLptimeBefore1Hour());
         $files = $block->getListOfFilesUnderLimit(null, self::slotStart());
