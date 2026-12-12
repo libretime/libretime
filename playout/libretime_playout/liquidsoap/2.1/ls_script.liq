@@ -29,8 +29,6 @@ def create_source()
     l = fade.out(l)
 
     l = metadata.map(notify_queue,l)
-    l = cross_http(http_input_id="http",l)
-    l = http_fallback(http_input_id="http", http=l, default=l)
     l = metadata.map(id="map_metadata:schedule", update=false, append_title, l)
     sources := list.append([l], !sources)
     server.register(namespace="queues",
@@ -55,8 +53,14 @@ dynamic_metadata_callback := queue.insert_metadata
 
 output.dummy(fallible=true, queue)
 
-#http = input.http_restart(id="http")
-#output.dummy(fallible=true, http)
+# Webstream input, ported from the 1.4 script: an http source with a
+# runtime `http.restart <url>` command, crossfades between URL changes,
+# and an http_fallback so the scheduled branch plays the stream whenever
+# the http input is connected - no extra switch branch required.
+http = input.http_restart(id="http")
+http = cross_http(http_input_id="http", http)
+output.dummy(fallible=true, http)
+stream_queue = http_fallback(http_input_id="http", http=http, default=queue)
 
 ignore(output.dummy(queue, fallible=true))
 
@@ -78,7 +82,7 @@ server.register(namespace="sources",
 server.register(namespace="sources",
                 description="Stop webstream source",
                 "stop_web_stream",
-                fun (_) -> begin log("sources.stop_web_stream") web_stream_enabled := false "disabled" end)
+                fun (_) -> begin log("sources.stop_web_stream") web_stream_enabled := false ignore(server.execute("http.stop")) "disabled" end)
 
 server.register(namespace="web_stream",
                 description="Set the web stream id",
@@ -136,11 +140,7 @@ def make_input_auth_handler(input_name)
     auth_handler
 end
 
-s = switch(id="switch:blank+schedule",
-            track_sensitive=false,
-            transitions=[transition_default, transition],
-            [({!schedule_streaming}, queue), ({true}, default)]
-    )
+s = fallback(id="fb:blank+schedule", track_sensitive=false, [stream_queue, default])
 
 s = if input_show_port != 0 and input_show_mount != "" then
     input_show_source =
