@@ -57,8 +57,8 @@ make test
 You can develop the api using a live reloading version within Vagrant:
 
 ```bash
-vagrant up bullseye
-vagrant ssh bullseye
+vagrant up bookworm
+vagrant ssh bookworm
 
 cd /vagrant/api
 sudo pip3 install -e .
