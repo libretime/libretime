@@ -1,7 +1,9 @@
+from datetime import timedelta
 from pathlib import Path
 from shutil import copy
 
 from django.conf import settings
+from django.utils import timezone
 from model_bakery import baker
 from rest_framework.test import APITestCase
 
@@ -159,6 +161,85 @@ class TestFileViewSet(APITestCase):
         self.assertTrue(Playlist.objects.filter(pk=playlist.pk).exists())
         file.refresh_from_db()
         self.assertIsNotNone(file.deleted_at)
+
+    def test_destroy_recomputes_playlist_length(self):
+        """The legacy path recomputes cached template lengths after its
+        prune; REST deletes must not leave cc_playlists.length stale."""
+        self.client.credentials(HTTP_AUTHORIZATION=f"Api-Key {self.token}")
+        gone = baker.make(
+            "storage.File",
+            mime="audio/mp3",
+            filepath="gone.mp3",
+            length=timedelta(seconds=60),
+        )
+        keep = baker.make(
+            "storage.File",
+            mime="audio/mp3",
+            filepath="keep.mp3",
+            length=timedelta(seconds=30),
+        )
+        playlist = baker.make(
+            "schedule.Playlist", name="weekly", length=timedelta(seconds=90)
+        )
+        baker.make(
+            "schedule.PlaylistContent",
+            playlist=playlist,
+            file=gone,
+            length=timedelta(seconds=60),
+        )
+        baker.make(
+            "schedule.PlaylistContent",
+            playlist=playlist,
+            file=keep,
+            length=timedelta(seconds=30),
+        )
+
+        self.client.delete(f"/api/v2/files/{gone.id}")
+
+        playlist.refresh_from_db()
+        self.assertEqual(playlist.length.total_seconds(), 30)
+
+    def test_destroy_in_use_names_the_blocking_shows(self):
+        """The 409 must be actionable: which show, when - not just 'no'."""
+        self.client.credentials(HTTP_AUTHORIZATION=f"Api-Key {self.token}")
+        file = baker.make("storage.File", mime="audio/mp3", filepath="busy.mp3")
+        show = baker.make("schedule.Show", name="Night Mix")
+        instance = baker.make(
+            "schedule.ShowInstance",
+            show=show,
+            starts_at=timezone.now() + timedelta(days=1),
+            ends_at=timezone.now() + timedelta(days=1, hours=2),
+        )
+        baker.make(
+            "schedule.Schedule",
+            file=file,
+            instance=instance,
+            starts_at=timezone.now() + timedelta(days=1),
+            ends_at=timezone.now() + timedelta(days=1, hours=1),
+        )
+
+        response = self.client.delete(f"/api/v2/files/{file.id}")
+        self.assertEqual(response.status_code, 409)
+        self.assertIn("Night Mix", response.json()["detail"])
+
+        file.refresh_from_db()
+        self.assertIsNone(file.deleted_at)  # blocked means untouched
+
+    def test_delete_stamp_is_not_writable(self):
+        """deleted_at/deleted_by are read-only: PUT/PATCH cannot forge or
+        clear the intent markers."""
+        self.client.credentials(HTTP_AUTHORIZATION=f"Api-Key {self.token}")
+        file = baker.make("storage.File", mime="audio/mp3", filepath="x.mp3")
+
+        response = self.client.patch(
+            f"/api/v2/files/{file.id}",
+            {"deleted_at": "2026-01-01T00:00:00Z"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+
+        file.refresh_from_db()
+        self.assertIsNone(file.deleted_at)
 
     def test_destroy_no_file(self):
         self.client.credentials(HTTP_AUTHORIZATION=f"Api-Key {self.token}")

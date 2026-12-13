@@ -5083,6 +5083,11 @@ components:
         deleted_at:
           type: string
           format: date-time
+          readOnly: true
+          nullable: true
+        deleted_by:
+          type: integer
+          readOnly: true
           nullable: true
         bit_rate:
           type: integer
@@ -5283,9 +5288,6 @@ components:
           type: integer
           nullable: true
         edited_by:
-          type: integer
-          nullable: true
-        deleted_by:
           type: integer
           nullable: true
       required:
@@ -5478,6 +5480,11 @@ components:
         deleted_at:
           type: string
           format: date-time
+          readOnly: true
+          nullable: true
+        deleted_by:
+          type: integer
+          readOnly: true
           nullable: true
         bit_rate:
           type: integer
@@ -5678,9 +5685,6 @@ components:
           type: integer
           nullable: true
         edited_by:
-          type: integer
-          nullable: true
-        deleted_by:
           type: integer
           nullable: true
     PatchedImportedPodcast:
