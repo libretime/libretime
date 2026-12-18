@@ -1,4 +1,5 @@
 import threading
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -97,3 +98,22 @@ def test_liq_client_version_thread_safe(liq_client: LiquidsoapClient):
     assert distinct == {
         expected
     }, f"inconsistent versions returned (stream corruption): {distinct}"
+
+
+@pytest.mark.parametrize(
+    ("sourcename", "harbor_input"),
+    [("master_dj", "input_main"), ("live_dj", "input_show")],
+)
+def test_liq_client_harbor_kick(sourcename, harbor_input):
+    """harbor_kick must send the per-source harbor stop command. The live
+    engines name harbor sources "harbor:input_main"/"harbor:input_show", so
+    the telnet command is literally harbor:<input>.stop - verified to exist
+    and to close a connected DJ's TCP session on 2.1.3, 2.3.2 and 2.4.0;
+    here we pin the client-side protocol for both source names."""
+    client = LiquidsoapClient(host="localhost", port=1234)
+    client.conn = MagicMock()
+
+    client.harbor_kick(sourcename)
+
+    client.conn.write.assert_called_once_with(f"harbor:{harbor_input}.stop")
+    client.conn.read.assert_called_once()
