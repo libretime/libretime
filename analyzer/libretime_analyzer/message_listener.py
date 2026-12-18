@@ -182,6 +182,12 @@ class MessageListener:
         except Exception as exception:
             logger.exception("Analyzer pipeline exception: %s", exception)
             metadata["import_status"] = PipelineStatus.FAILED
+            # Prefer the metadata the pipeline managed to produce (it can
+            # carry the failure cause); defensive drain below handles the
+            # rest of the queue.
+            if not queue.empty():
+                metadata.update(queue.get())
+                metadata["import_status"] = PipelineStatus.FAILED
 
         # Ensure our queue doesn't fill up and block due to unexpected behavior. Defensive code.
         while not queue.empty():
