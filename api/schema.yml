@@ -3215,6 +3215,17 @@ paths:
   /api/v2/show-instances:
     get:
       operationId: show_instances_list
+      parameters:
+        - in: query
+          name: ends_after
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: starts_before
+          schema:
+            type: string
+            format: date-time
       tags:
         - show-instances
       security:
