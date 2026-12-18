@@ -45,13 +45,22 @@ class Application_Service_MediaService
 
         // Dispatch a message to libretime-analyzer through RabbitMQ,
         // notifying it that there's a new upload to process!
-        Application_Model_RabbitMq::SendMessageToAnalyzer(
-            $newTempFilePath,
-            $importedStorageDirectory,
-            basename($fileOriginalFilename),
-            $fileId,
-            $fileTrackTypeId
-        );
+        try {
+            Application_Model_RabbitMq::SendMessageToAnalyzer(
+                $newTempFilePath,
+                $importedStorageDirectory,
+                basename($fileOriginalFilename),
+                $fileId,
+                $fileTrackTypeId
+            );
+        } catch (Exception $e) {
+            // The upload failed, don't leave the file behind in "organize"
+            if (file_exists($newTempFilePath)) {
+                unlink($newTempFilePath);
+            }
+
+            throw $e;
+        }
 
         return $newTempFilePath;
     }
