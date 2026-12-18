@@ -58,6 +58,25 @@ def test_liq_conn_raises():
         with liq_conn:
             pass
 
+
+def test_liq_conn_rejected_command_is_logged_error(
+    liq_conn: LiquidsoapConnection,
+    caplog: pytest.LogCaptureFixture,
+):
+    """A rejected command means it silently never ran; it must be visible above DEBUG."""
+    with caplog.at_level(
+        logging.ERROR, logger="libretime_playout.liquidsoap.client._connection"
+    ):
+        liq_conn.write("definitely_not_a_command")
+        result = liq_conn.read()
+
+    assert result.startswith("ERROR")
+    assert any(
+        record.levelno == logging.ERROR
+        and "liquidsoap rejected command" in record.getMessage()
+        for record in caplog.records
+    )
+
     liq_conn = LiquidsoapConnection(path="/somewhere/invalid")
 
     with pytest.raises(OSError):
