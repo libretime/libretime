@@ -49,7 +49,11 @@ create_source()
 create_source()
 create_source()
 
-queue = add(!sources)#, normalize=false)
+# normalize=false is not cosmetic: add() divides the mix by the number of
+# live children (blank lane included), costing a constant ~14 dB versus the
+# 1.4-era script. The argument was live until the 1.4->2.0 port (0bf2b1bfd)
+# commented it out; nothing since then restored it. See #3437.
+queue = add(!sources, normalize=false)
 queue = insert_metadata(queue)
 dynamic_metadata_callback := queue.insert_metadata
 
