@@ -1159,11 +1159,20 @@ class ApiController extends Zend_Controller_Action
         $password = $request->getParam('password');
         $djtype = $request->getParam('djtype');
 
-        if ($djtype == 'master') {
-            // check against master
+        // 'main' is accepted as an alias of 'master' (the config/engine
+        // naming for this input is stream.inputs.main); senders may migrate
+        // independently of this file's release.
+        if ($djtype == 'master' || $djtype == 'main') {
+            // check against master credentials, failing CLOSED: unset or
+            // empty stored credentials must not match empty or omitted
+            // supplied ones (loose == comparison once did).
+            $master_user = Application_Model_Preference::GetLiveStreamMasterUsername();
+            $master_pass = Application_Model_Preference::GetLiveStreamMasterPassword();
             if (
-                $username == Application_Model_Preference::GetLiveStreamMasterUsername()
-                && $password == Application_Model_Preference::GetLiveStreamMasterPassword()
+                !empty($master_user) && !empty($master_pass)
+                && is_string($username) && is_string($password)
+                && hash_equals((string) $master_user, $username)
+                && hash_equals((string) $master_pass, $password)
             ) {
                 $this->view->msg = true;
             } else {
@@ -1190,7 +1199,7 @@ class ApiController extends Zend_Controller_Action
                 if ($CcShow->getDbLiveStreamUsingAirtimeAuth()) {
                     foreach ($hosts_ids as $host) {
                         $h = new Application_Model_User($host['subjs_id']);
-                        if ($username == $h->getLogin() && md5($password) == $h->getPassword()) {
+                        if ($username === $h->getLogin() && md5((string) $password) === $h->getPassword()) {
                             $this->view->msg = true;
 
                             return;
@@ -1199,7 +1208,11 @@ class ApiController extends Zend_Controller_Action
                 }
                 // check against custom auth
                 if ($CcShow->getDbLiveStreamUsingCustomAuth()) {
-                    if ($username == $custom_user && $password == $custom_pass) {
+                    // fail closed on unset show credentials; strict compare
+                    if (
+                        !empty($custom_user) && !empty($custom_pass)
+                        && $username === $custom_user && $password === $custom_pass
+                    ) {
                         $this->view->msg = true;
                     } else {
                         $this->view->msg = false;

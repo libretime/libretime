@@ -118,10 +118,22 @@ def update_source_status(sourcename, status) =
     gateway("live '#{sourcename}' '#{status}'")
 end
 
-def input_main_on_connect(_) update_source_status("master_dj", true) end
-def input_main_on_disconnect() update_source_status("master_dj", false) end
-def input_show_on_connect(_) update_source_status("live_dj", true) end
-def input_show_on_disconnect() update_source_status("live_dj", false) end
+def input_main_on_connect(_)
+    update_source_status("master_dj", true)
+    if auto_switch then start_input_main() end
+end
+def input_main_on_disconnect()
+    if auto_transition then stop_input_main() end
+    update_source_status("master_dj", false)
+end
+def input_show_on_connect(_)
+    update_source_status("live_dj", true)
+    if auto_switch then start_input_show() end
+end
+def input_show_on_disconnect()
+    if auto_transition then stop_input_show() end
+    update_source_status("live_dj", false)
+end
 
 def make_input_auth_handler(input_name)
     def auth_handler(args)
@@ -140,33 +152,8 @@ def make_input_auth_handler(input_name)
     auth_handler
 end
 
-s = switch(id="switch:blank+schedule",
-            track_sensitive=false,
-            transitions=[transition_default, transition],
-            [({!schedule_streaming}, queue), ({true}, default)]
-    )
+s = fallback(id="fb:blank+schedule", track_sensitive=false, [queue, default])
 
-s = if input_show_port != 0 and input_show_mount != "" then
-    input_show_source =
-        audio_to_stereo(
-            input.harbor(id="harbor:input_show",
-                input_show_mount,
-                port=input_show_port,
-                auth=make_input_auth_handler("show"),
-                max=40.,
-                on_connect=input_show_on_connect,
-                on_disconnect=input_show_on_disconnect))
-
-    ignore(output.dummy(input_show_source, fallible=true))
-
-    switch(id="switch:blank+schedule+show",
-            track_sensitive=false,
-            transitions=[transition, transition],
-            [({!input_show_streaming}, input_show_source), ({true}, s)]
-        )
-else
-    s
-end
 
 s = if input_main_port != 0 and input_main_mount != "" then
     input_main_source =
@@ -175,20 +162,59 @@ s = if input_main_port != 0 and input_main_mount != "" then
                 input_main_mount,
                 port=input_main_port,
                 auth=make_input_auth_handler("main"),
-                max=40.,
+                buffer=3.,
+                max=10.,
                 on_connect=input_main_on_connect,
                 on_disconnect=input_main_on_disconnect))
 
     ignore(output.dummy(input_main_source, fallible=true))
 
-    switch(id="switch:blank+schedule+show+main",
-            track_sensitive=false,
-            transitions=[transition, transition],
-            [({!input_main_streaming}, input_main_source), ({true}, s)]
-        )
+    # Operator gate: the toggle (or a connection, when auto_switch) owns
+    # WHETHER the input may be on air; harbor readiness owns whether it is.
+    input_main_on_air = switch(track_sensitive=false,
+        [({!input_main_streaming}, input_main_source)])
+
+    if input_show_port != 0 and input_show_mount != "" then
+        input_show_source =
+            audio_to_stereo(
+                input.harbor(id="harbor:input_show",
+                    input_show_mount,
+                    port=input_show_port,
+                    auth=make_input_auth_handler("show"),
+                    buffer=3.,
+                max=10.,
+                    on_connect=input_show_on_connect,
+                    on_disconnect=input_show_on_disconnect))
+
+        ignore(output.dummy(input_show_source, fallible=true))
+        input_show_on_air = switch(track_sensitive=false,
+            [({!input_show_streaming}, input_show_source)])
+        fallback(id="fb:live+schedule", track_sensitive=false,
+            [input_main_on_air, input_show_on_air, s])
+    else
+        fallback(id="fb:live+schedule", track_sensitive=false,
+            [input_main_on_air, s])
+    end
+else if input_show_port != 0 and input_show_mount != "" then
+    input_show_source =
+        audio_to_stereo(
+            input.harbor(id="harbor:input_show",
+                input_show_mount,
+                port=input_show_port,
+                auth=make_input_auth_handler("show"),
+                buffer=3.,
+                max=10.,
+                on_connect=input_show_on_connect,
+                on_disconnect=input_show_on_disconnect))
+
+    ignore(output.dummy(input_show_source, fallible=true))
+    input_show_on_air = switch(track_sensitive=false,
+        [({!input_show_streaming}, input_show_source)])
+    fallback(id="fb:live+schedule", track_sensitive=false,
+        [input_show_on_air, s])
 else
     s
-end
+end end
 
 server.register(namespace="sources",
     description="Stop main input source.",

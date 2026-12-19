@@ -37,6 +37,11 @@ message_offline = interactive.string("message_offline", {{ preferences.message_o
 message_format = interactive.string("message_format", {{ preferences.message_format.value | quote }})
 input_fade_transition = interactive.float("input_fade_transition", {{ preferences.input_fade_transition }})
 
+# Live-input gate policy (cc_pref auto_switch / auto_transition): whether a
+# connection may open the gate itself, and whether a drop closes it.
+auto_switch = {{ preferences.input_auto_switch_on | tojson }}
+auto_transition = {{ preferences.input_auto_switch_off | tojson }}
+
 %include "{{ paths.lib_filepath }}"
 
 {% include "outputs.liq.j2" %}

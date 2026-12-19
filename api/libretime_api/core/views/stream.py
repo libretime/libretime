@@ -21,6 +21,8 @@ class StreamPreferencesView(views.APIView):
                     "message_offline",
                     "replay_gain_enabled",
                     "replay_gain_offset",
+                    "input_auto_switch_off",
+                    "input_auto_switch_on",
                 }
             )
         )
