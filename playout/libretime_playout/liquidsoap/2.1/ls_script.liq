@@ -29,8 +29,6 @@ def create_source()
     l = fade.out(l)
 
     l = metadata.map(notify_queue,l)
-    l = cross_http(http_input_id="http",l)
-    l = http_fallback(http_input_id="http", http=l, default=l)
     l = metadata.map(id="map_metadata:schedule", update=false, append_title, l)
     sources := list.append([l], !sources)
     server.register(namespace="queues",
