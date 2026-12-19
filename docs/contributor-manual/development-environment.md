@@ -123,6 +123,7 @@ offers the option to choose a different operation system according to you needs.
 | ------------ | --------------------- | ------------------------------ |
 | Ubuntu 20.04 | `vagrant up focal`    | Install on Ubuntu Focal Fossa. |
 | Debian 11    | `vagrant up bullseye` | Install on Debian Bullseye.    |
+| Debian 12    | `vagrant up bookworm` | Install on Debian Bookworm.    |
 
 ### Troubleshooting
 
