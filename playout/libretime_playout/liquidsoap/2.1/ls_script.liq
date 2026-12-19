@@ -57,6 +57,29 @@ dynamic_metadata_callback := queue.insert_metadata
 
 output.dummy(fallible=true, queue)
 
+# Webstream lane: the input starts only when playout assigns it a URL
+# (http.restart, sent five seconds before the row so the connection is
+# warm at start time). The lane is on air for exactly the duration of the
+# stream's scheduled row:
+#
+#   - before the row starts: web_stream_enabled is false, the switch has no
+#     active predicate, so the fallback takes the schedule branch;
+#   - at the row start (sources.start_web_stream): the flag is true and the
+#     input is already playing, so the stream takes over - not early;
+#   - on a drop mid-row: the switch child is not playing, the fallback
+#     yields to the schedule until the stream resumes;
+#   - at the row end (sources.stop_web_stream): flag cleared, input stopped.
+#
+# Nothing here ever asks the engine a question (no status polling, no
+# source.is_ready): the historical bug was telnet status and a start flag
+# with mismatched polarities deciding together, answering differently per
+# Liquidsoap version. A flag only playout sets cannot lie, and "what is
+# playing" is not a question Liquidsoap has to be asked - it is the one
+# doing the playing.
+http = input.http_restart(id="http")
+web_stream = switch(track_sensitive=false, [({!web_stream_enabled}, http)])
+stream_queue = fallback(track_sensitive=false, [web_stream, queue])
+
 #http = input.http_restart(id="http")
 #output.dummy(fallible=true, http)
 
@@ -80,7 +103,9 @@ server.register(namespace="sources",
 server.register(namespace="sources",
                 description="Stop webstream source",
                 "stop_web_stream",
-                fun (_) -> begin log("sources.stop_web_stream") web_stream_enabled := false "disabled" end)
+                fun (_) -> begin log("sources.stop_web_stream") web_stream_enabled := false
+                    ignore(server.execute("http.stop"))
+                    "disabled" end)
 
 server.register(namespace="web_stream",
                 description="Set the web stream id",
@@ -141,7 +166,7 @@ end
 s = switch(id="switch:blank+schedule",
             track_sensitive=false,
             transitions=[transition_default, transition],
-            [({!schedule_streaming}, queue), ({true}, default)]
+            [({!schedule_streaming}, stream_queue), ({true}, default)]
     )
 
 s = if input_show_port != 0 and input_show_mount != "" then

@@ -134,7 +134,16 @@ end
 #   fade using both cross() and switch().buffer=5.,max=15.,,autostart=false
 def input.http_restart(~id,~initial_url="http://dummy/url")
 
-  source = audio_to_stereo( mksafe(input.http(id=id,initial_url)))
+  # mksafe is deliberately absent: its fallback latches until the primary
+  # starts a NEW TRACK, so relay streams (which rarely announce tracks)
+  # would play silence forever while the logs claim 'connected'. Instead
+  # the input stays fallible and the lane in ls_script hands over purely
+  # by readiness. The buffer is required, not cosmetic: input.http
+  # controls its own latency, and liquidsoap refuses to feed such a
+  # source into switch()/fallback() unbuffered. No autostart either: the
+  # input connects only when playout asks for a stream, never on its own
+  # at boot.
+  source = audio_to_stereo(buffer(input.http(id=id, initial_url, start=false)))
 
   def stopped()
     "stopped" == list.hd(server.execute("#{id}.status"), default="")
@@ -213,4 +222,3 @@ def cross_http(~debug=true,~http_input_id,source)
   cross(duration=cross_d,conservative=false,crosser,source)
 
 end
-
