@@ -124,5 +124,11 @@ class LiquidsoapConnection:
         buffer = buffer.strip(b"\n")
         message = buffer.decode("utf-8")
 
-        logger.debug("received %s", message)
+        if message.startswith("ERROR"):
+            # A refused command is otherwise invisible at default log levels:
+            # callers treat every reply as data, and most discard it, so a
+            # command liquidsoap never executed can pass for a success.
+            logger.error("liquidsoap refused the command: %s", message)
+        else:
+            logger.debug("received %s", message)
         return message
