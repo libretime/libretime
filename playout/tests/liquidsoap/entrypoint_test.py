@@ -1,5 +1,5 @@
 from pathlib import Path
-from subprocess import CalledProcessError, check_call, check_output
+from subprocess import check_call
 from unittest import mock
 
 import pytest
@@ -73,7 +73,7 @@ def test_liquidsoap_syntax(
     check_call(["liquidsoap", "--check", str(entrypoint_filepath)])
 
 
-def test_liquidsoap_unsupported_output_aac(
+def test_liquidsoap_output_aac(
     tmp_path: Path,
     stream_preferences: StreamPreferences,
     liq_version,
@@ -105,7 +105,4 @@ def test_liquidsoap_unsupported_output_aac(
         encoding="utf-8",
     )
 
-    with pytest.raises(CalledProcessError) as exception:
-        check_output(["liquidsoap", "--check", str(entrypoint_filepath)])
-
-    assert b"Unsupported format: %fdkaac" in exception.value.stdout
+    check_call(["liquidsoap", "--check", str(entrypoint_filepath)])

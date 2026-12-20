@@ -31,12 +31,23 @@
 )
 
 {%- elif audio.format == "aac" -%}
+%ifencoder %fdkaac
 %fdkaac(
   bitrate={{ audio.bitrate }},
   aot={{ ("mpeg4_he_aac_v2" if audio.bitrate <= 64 else "mpeg4_aac_lc") | quote }},
   afterburner={{ "false" if audio.bitrate <= 128 else "true" }},
   sbr_mode=true
 )
+%else
+%ffmpeg(
+  format="adts",
+  %audio(
+    codec="aac",
+    b="{{ audio.bitrate }}k",
+    channels={{ 2 if audio.channels == "stereo" else 1 }}
+  )
+)
+%endif
 
 {%- endif -%}
 {%- endmacro -%}
