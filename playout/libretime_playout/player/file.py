@@ -35,13 +35,24 @@ class PypoFile(Thread):
         Copy file_event from local library directory to local cache directory.
         """
         if file_event.local_filepath.is_file():
-            logger.debug(
-                "found file %s in cache %s",
+            cached_size = file_event.local_filepath.stat().st_size
+            if file_event.filesize == 0 or cached_size == file_event.filesize:
+                logger.debug(
+                    "found file %s in cache %s",
+                    file_event.id,
+                    file_event.local_filepath,
+                )
+                file_event.file_ready = True
+                return
+            # An interrupted download can leave a partial file whose headers
+            # still parse; trusting the cache entry would air it forever.
+            logger.warning(
+                "cached file %s has size %s but %s was expected, redownloading",
                 file_event.id,
-                file_event.local_filepath,
+                cached_size,
+                file_event.filesize,
             )
-            file_event.file_ready = True
-            return
+            file_event.local_filepath.unlink(missing_ok=True)
 
         logger.info(
             "copying file %s to cache %s",
@@ -50,10 +61,12 @@ class PypoFile(Thread):
         )
         try:
             try:
+                downloaded = 0
                 with file_event.local_filepath.open("wb") as file_fd:
                     response = self.api_client.download_file(file_event.id, stream=True)
                     for chunk in response.iter_content(chunk_size=8192):
                         file_fd.write(chunk)
+                        downloaded += len(chunk)
 
             except requests.exceptions.HTTPError as exception:
                 file_event.local_filepath.unlink(missing_ok=True)
@@ -61,6 +74,14 @@ class PypoFile(Thread):
                 raise RuntimeError(
                     f"could not download file {file_event.id}"
                 ) from exception
+
+            if file_event.filesize > 0 and downloaded != file_event.filesize:
+                file_event.local_filepath.unlink(missing_ok=True)
+
+                raise RuntimeError(
+                    f"incomplete download of file {file_event.id}: "
+                    f"got {downloaded} bytes, expected {file_event.filesize}"
+                )
 
             # make file world readable and owner writable
             file_event.local_filepath.chmod(0o644)
