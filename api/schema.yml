@@ -5091,6 +5091,15 @@ components:
           type: string
           format: date-time
           nullable: true
+        deleted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        deleted_by:
+          type: integer
+          readOnly: true
+          nullable: true
         bit_rate:
           type: integer
           maximum: 2147483647
@@ -5478,6 +5487,15 @@ components:
         last_played_at:
           type: string
           format: date-time
+          nullable: true
+        deleted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        deleted_by:
+          type: integer
+          readOnly: true
           nullable: true
         bit_rate:
           type: integer
