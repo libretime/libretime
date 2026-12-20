@@ -134,7 +134,16 @@ end
 #   fade using both cross() and switch().buffer=5.,max=15.,,autostart=false
 def input.http_restart(~id,~initial_url="http://dummy/url")
 
-  source = audio_to_stereo( mksafe(input.http(id=id,initial_url)))
+  # mksafe is deliberately absent: its fallback latches until the primary
+  # starts a NEW TRACK, so relay streams (which rarely announce tracks)
+  # would play silence forever while the logs claim 'connected'. Instead
+  # the input stays fallible and the lane in ls_script hands over purely
+  # by readiness. The buffer is required, not cosmetic: input.http
+  # controls its own latency, and liquidsoap refuses to feed such a
+  # source into switch()/fallback() unbuffered. No autostart either: the
+  # input connects only when playout asks for a stream, never on its own
+  # at boot.
+  source = audio_to_stereo(buffer(input.http(id=id, initial_url, start=false)))
 
   def stopped()
     "stopped" == list.hd(server.execute("#{id}.status"), default="")
@@ -211,54 +220,5 @@ def cross_http(~debug=true,~http_input_id,source)
 
   # Setting conservative=true would mess with the delayed switch below
   cross(duration=cross_d,conservative=false,crosser,source)
-
-end
-
-# Custom fallback between http and default source with fading of
-# beginning and end of HTTP stream.
-# It does not take potential URL changes into account, as long as
-# they do not interrupt streaming (thanks to the HTTP buffer).
-def http_fallback(~http_input_id,~http,~default)
-
-  id = http_input_id
-
-  # We use a custom switching predicate to trigger switching (and thus,
-  # transitions) before the end of a track (rather, end of HTTP stream).
-  # It is complexified because we don't want to trigger switching when
-  # HTTP disconnects for just an instant, when changing URL: for that
-  # we use gracetime below.
-
-  def gracetime(~delay=3.,f)
-    last_true = ref(0.)
-    { if f() then
-        last_true := time()
-        true
-      else
-        time() < !last_true+delay
-      end }
-  end
-
-  def connected()
-    status = list.hd(server.execute("#{id}.status"), default="")
-    not(list.mem(status,["polling","stopped"]))
-  end
-  connected = gracetime(connected)
-
-  def to_live(a,b) =
-    log("TRANSITION to live")
-    add(normalize=false,
-        [fade.in(b),fade.out(a)])
-  end
-  def to_static(a,b) =
-    log("TRANSITION to static")
-    sequence([fade.out(a),fade.in(b)])
-  end
-
-  switch(
-    track_sensitive=false,
-    transitions=[to_live,to_static],
-    [(# make sure it is connected, and not buffering
-      {connected() and source.is_ready(http) and !web_stream_enabled}, http),
-     ({true},default)])
 
 end
