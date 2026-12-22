@@ -1,0 +1,8 @@
+# Block B runs playout code from $SRC_B/playout (block-B services only).
+services:
+  playout-b:
+    volumes:
+      - ${SRC_B:?}/playout/libretime_playout:/usr/local/lib/python3.11/site-packages/libretime_playout:ro
+  liquidsoap-b:
+    volumes:
+      - ${SRC_B:?}/playout/libretime_playout:/usr/local/lib/python3.11/site-packages/libretime_playout:ro

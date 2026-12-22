@@ -1,0 +1,52 @@
+# ha-blocks: twin play-blocks over the stock LibreTime compose.
+# Block A = the base `playout` + `liquidsoap` services (port-shifted).
+# Block B = `playout-b` + `liquidsoap-b`, own config + own cache volume.
+# Host port window 181xx so this never collides with other review stacks.
+services:
+  nginx:
+    ports: !override
+      - "18180:8080"
+
+  icecast:
+    ports: !override
+      - "18100:8000"
+    volumes:
+      - ./tools/ha-blocks/icecast.xml:/etc/icecast.xml:ro
+
+  liquidsoap:
+    ports: !override
+      - "18101:8001"
+      - "18102:8002"
+
+  playout-b:
+    image: ghcr.io/libretime/libretime-playout:${LIBRETIME_VERSION:-latest}
+    init: true
+    ulimits:
+      nofile: 1024
+    depends_on:
+      - rabbitmq
+    volumes:
+      - ./tools/ha-blocks/configs/block-b.yml:/etc/libretime/config.yml:ro
+      - libretime_playout_b:/app
+    environment:
+      LIBRETIME_GENERAL_PUBLIC_URL: http://nginx:8080
+
+  liquidsoap-b:
+    image: ghcr.io/libretime/libretime-playout:${LIBRETIME_VERSION:-latest}
+    command: /usr/local/bin/libretime-liquidsoap
+    init: true
+    ulimits:
+      nofile: 1024
+    depends_on:
+      - rabbitmq
+    ports:
+      - "18103:8001"
+      - "18104:8002"
+    volumes:
+      - ./tools/ha-blocks/configs/block-b.yml:/etc/libretime/config.yml:ro
+      - libretime_playout_b:/app
+    environment:
+      LIBRETIME_GENERAL_PUBLIC_URL: http://nginx:8080
+
+volumes:
+  libretime_playout_b: {}
