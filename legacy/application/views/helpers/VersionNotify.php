@@ -14,10 +14,7 @@ use Composer\Semver\VersionParser;
  */
 class Airtime_View_Helper_VersionNotify extends Zend_View_Helper_Abstract
 {
-    /**
-     * @var VersionParser
-     */
-    private $versionParser;
+    private VersionParser $versionParser;
 
     public function __construct()
     {

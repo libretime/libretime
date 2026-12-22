@@ -2,7 +2,7 @@
 
 class Application_Common_DateHelper
 {
-    private $_dateTime;
+    private string $_dateTime;
 
     public function __construct()
     {

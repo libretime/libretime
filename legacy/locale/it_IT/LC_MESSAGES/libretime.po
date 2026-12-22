@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LibreTime\n"
 "Report-Msgid-Bugs-To: https://github.com/libretime/libretime/issues\n"
-"POT-Creation-Date: 2026-09-28 06:22+0000\n"
+"POT-Creation-Date: 2026-12-07 09:30+0000\n"
 "PO-Revision-Date: 2024-10-16 22:15+0000\n"
 "Last-Translator: Maurizio Castelvetro <castelvetro@gmail.com>\n"
 "Language-Team: Italian <https://hosted.weblate.org/projects/libretime/legacy/it/>\n"
@@ -3835,51 +3835,51 @@ msgstr "Seleziona paese"
 msgid "livestream"
 msgstr ""
 
-#: application/models/Scheduler.php:79
+#: application/models/Scheduler.php:87
 msgid "Cannot move items out of linked shows"
 msgstr ""
 
-#: application/models/Scheduler.php:125
+#: application/models/Scheduler.php:133
 msgid "The schedule you're viewing is out of date! (sched mismatch)"
 msgstr "Il programma che sta visionando Ã¨ fuori data! (disadattamento dell'orario)"
 
-#: application/models/Scheduler.php:130
+#: application/models/Scheduler.php:138
 msgid "The schedule you're viewing is out of date! (instance mismatch)"
 msgstr "Il programma che sta visionando Ã¨ fuori data! (disadattamento dell'esempio)"
 
-#: application/models/Scheduler.php:138 application/models/Scheduler.php:493
-#: application/models/Scheduler.php:531 application/models/Scheduler.php:570
+#: application/models/Scheduler.php:146 application/models/Scheduler.php:512
+#: application/models/Scheduler.php:550 application/models/Scheduler.php:589
 msgid "The schedule you're viewing is out of date!"
 msgstr "Il programma che sta visionando Ã¨ fuori data!"
 
-#: application/models/Scheduler.php:147
+#: application/models/Scheduler.php:155
 #, php-format
 msgid "You are not allowed to schedule show %s."
 msgstr "Non Ã¨ abilitato all'elenco degli show%s"
 
-#: application/models/Scheduler.php:151
+#: application/models/Scheduler.php:159
 msgid "You cannot add files to recording shows."
 msgstr "Non puÃ² aggiungere file a show registrati."
 
-#: application/models/Scheduler.php:157
+#: application/models/Scheduler.php:165
 #, php-format
 msgid "The show %s is over and cannot be scheduled."
 msgstr "Lo show % supera la lunghezza massima e non puÃ² essere programmato."
 
-#: application/models/Scheduler.php:165
+#: application/models/Scheduler.php:173
 #, php-format
 msgid "The show %s has been previously updated!"
 msgstr "Il programma %s è già stato aggiornato!"
 
-#: application/models/Scheduler.php:187
+#: application/models/Scheduler.php:195
 msgid "Content in linked shows cannot be changed while on air!"
 msgstr "Il contenuto non può essere modificato durante la trasmissione!"
 
-#: application/models/Scheduler.php:202
+#: application/models/Scheduler.php:210
 msgid "Cannot schedule a playlist that contains missing files."
 msgstr "Impossibile programmare una playlist contenente file assenti."
 
-#: application/models/Scheduler.php:230 application/models/Scheduler.php:322
+#: application/models/Scheduler.php:239 application/models/Scheduler.php:339
 msgid "A selected File does not exist!"
 msgstr "Il File selezionato non esiste!"
 

@@ -5,7 +5,11 @@ from unittest.mock import MagicMock, patch
 from dateutil.tz import tzutc
 
 from libretime_playout.player.events import EventKind, FileEvent
-from libretime_playout.player.liquidsoap import Liquidsoap, create_liquidsoap_annotation
+from libretime_playout.player.liquidsoap import (
+    Liquidsoap,
+    TelnetLiquidsoap,
+    create_liquidsoap_annotation,
+)
 
 
 @patch("libretime_playout.player.events.CACHE_DIR", Path("/fake"))
@@ -65,3 +69,15 @@ def test_create_liquidsoap_annotation():
 
 def test_liquidsoap():
     Liquidsoap(MagicMock())
+
+
+def test_disconnect_source_kicks_harbor_too():
+    """Flipping the switch flag off leaves the DJ's TCP session open
+    (#3253): disconnect_source must also send the harbor stop."""
+    liq_client = MagicMock()
+    telnet = TelnetLiquidsoap(liq_client, MagicMock())
+
+    telnet.disconnect_source("live_dj")
+
+    liq_client.source_switch_status.assert_called_once_with("live_dj", False)
+    liq_client.harbor_kick.assert_called_once_with("live_dj")

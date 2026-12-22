@@ -1,5 +1,5 @@
 import random
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 from libretime_api_client.v2 import ApiClient
@@ -431,6 +431,7 @@ def test_get_schedule(schedule, requests_mock, api_client: ApiClient):
     )
 
     requests_mock.get(f"{base_url}/api/v2/schedule", json=schedule)
+    requests_mock.get(f"{base_url}/api/v2/show-instances", json=[])
 
     requests_mock.get(f"{base_url}/api/v2/shows/1", json=SHOW_1)
     requests_mock.get(f"{base_url}/api/v2/shows/2", json=SHOW_2)
@@ -668,3 +669,143 @@ def test_get_schedule(schedule, requests_mock, api_client: ApiClient):
             file_ready=False,
         ),
     }
+
+
+def _live_prefs(requests_mock, base_url):
+    requests_mock.get(
+        f"{base_url}/api/v2/stream/preferences",
+        json={
+            "input_fade_transition": 0.0,
+            "message_format": 0,
+            "message_offline": "",
+            "replay_gain_enabled": False,
+            "replay_gain_offset": 0.0,
+        },
+    )
+
+
+def _instance(now, ends_at, instance_id=5, show_id=2):
+    return {
+        "id": instance_id,
+        "show": show_id,
+        "starts_at": (now - timedelta(hours=1)).isoformat() + "Z",
+        "ends_at": ends_at.isoformat() + "Z",
+    }
+
+
+def _kicks(events):
+    return [
+        event
+        for event in events.values()
+        if isinstance(event, ActionEvent) and event.event_type == "kick_out"
+    ]
+
+
+def test_get_schedule_pure_live_show_gets_kick_out(
+    requests_mock, api_client: ApiClient
+):
+    """A live show with zero cc_schedule rows is never seen by the row loop;
+    the active-instance query must still schedule its kick_out (#3253)."""
+    base_url = api_client.base_url
+    _live_prefs(requests_mock, base_url)
+    requests_mock.get(f"{base_url}/api/v2/schedule", json=[])
+
+    now = datetime.utcnow().replace(microsecond=0)
+    ends_at = now + timedelta(hours=2)
+    requests_mock.get(
+        f"{base_url}/api/v2/show-instances", json=[_instance(now, ends_at)]
+    )
+    requests_mock.get(f"{base_url}/api/v2/shows/2", json={"live_enabled": True})
+
+    kicks = _kicks(get_schedule(api_client))
+    assert len(kicks) == 1
+    assert kicks[0].start == ends_at
+
+
+def test_get_schedule_active_instance_with_rows_not_kicked_twice(
+    requests_mock, api_client: ApiClient
+):
+    """Instances represented by schedule rows must not receive a second
+    kick_out from the active-instance safety net."""
+    base_url = api_client.base_url
+    _live_prefs(requests_mock, base_url)
+
+    now = datetime.utcnow().replace(microsecond=0, second=0) + timedelta(hours=1)
+    ends_at = now + timedelta(hours=2)
+    requests_mock.get(
+        f"{base_url}/api/v2/schedule",
+        json=[
+            {
+                "id": 1,
+                "starts_at": now.isoformat() + "Z",
+                "ends_at": ends_at.isoformat() + "Z",
+                "instance": 5,
+                "file": None,
+                "stream": None,
+                "position": 1,
+                "type": "show",
+            }
+        ],
+    )
+    instance = _instance(now, ends_at)
+    requests_mock.get(f"{base_url}/api/v2/show-instances", json=[instance])
+    requests_mock.get(f"{base_url}/api/v2/show-instances/5", json=instance)
+    requests_mock.get(f"{base_url}/api/v2/shows/2", json={"live_enabled": True})
+
+    assert len(_kicks(get_schedule(api_client))) == 1
+
+
+def test_get_schedule_active_instance_not_live_is_skipped(
+    requests_mock, api_client: ApiClient
+):
+    """The safety net must ignore currently active, non-live instances."""
+    base_url = api_client.base_url
+    _live_prefs(requests_mock, base_url)
+    requests_mock.get(f"{base_url}/api/v2/schedule", json=[])
+
+    now = datetime.utcnow().replace(microsecond=0)
+    requests_mock.get(
+        f"{base_url}/api/v2/show-instances",
+        json=[_instance(now, now + timedelta(hours=2))],
+    )
+    requests_mock.get(f"{base_url}/api/v2/shows/2", json={"live_enabled": False})
+
+    assert _kicks(get_schedule(api_client)) == []
+
+
+def test_get_schedule_survives_show_instance_api_failure(
+    requests_mock, api_client: ApiClient
+):
+    """A failing show-instances query must not break the whole schedule
+    fetch (row-based events still come through)."""
+    base_url = api_client.base_url
+    _live_prefs(requests_mock, base_url)
+
+    now = datetime.utcnow().replace(microsecond=0, second=0) + timedelta(hours=1)
+    ends_at = now + timedelta(hours=2)
+    requests_mock.get(
+        f"{base_url}/api/v2/schedule",
+        json=[
+            {
+                "id": 1,
+                "starts_at": now.isoformat() + "Z",
+                "ends_at": ends_at.isoformat() + "Z",
+                "instance": 5,
+                "file": None,
+                "stream": None,
+                "position": 1,
+                "type": "show",
+            }
+        ],
+    )
+    requests_mock.get(
+        f"{base_url}/api/v2/show-instances",
+        status_code=500,
+        json={"detail": "boom"},
+    )
+    instance = _instance(now, ends_at)
+    requests_mock.get(f"{base_url}/api/v2/show-instances/5", json=instance)
+    requests_mock.get(f"{base_url}/api/v2/shows/2", json={"live_enabled": True})
+
+    kicks = _kicks(get_schedule(api_client))
+    assert len(kicks) == 1  # the row loop still delivered its kick

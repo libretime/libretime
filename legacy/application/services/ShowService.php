@@ -13,8 +13,8 @@ class Application_Service_ShowService
 {
     protected $linkedShowContent;
     private $ccShow;
-    private $isRecorded;
-    private $isRebroadcast;
+    private int $isRecorded;
+    private int $isRebroadcast;
     private $repeatType;
     private $isUpdate;
     private $oldShowTimezone;
