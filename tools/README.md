@@ -13,6 +13,8 @@ never touch your checkout's state beyond git worktrees beside it.
     tools/pr-review/pr diff  3427      # triage BEFORE building: commits + stat
     tools/pr-review/pr up    3427      # isolated stack (ports 10000+(N%200)*16 +1..+8)
     tools/pr-review/pr ui    3427      # URLs + how to log in
+    tools/pr-review/pr seed  3427      # optional: a full 24/7 demo station
+                                       # (KLBI-LT) is built and starts playing
     tools/pr-review/pr test  3427 playout   # CI-identical suite, in-container
     tools/pr-review/pr clean 3427      # teardown, including volumes
 

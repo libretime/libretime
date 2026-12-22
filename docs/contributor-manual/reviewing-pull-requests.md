@@ -20,6 +20,8 @@ tools/pr-review/pr diff  3427   # commits + stat vs origin/main — read before 
 tools/pr-review/pr up    3427   # build what the PR touches, run the rest as published images
 # ... first boot: setup runs automatically (legacy build, migrate, admin) ...
 # prints the URL map: web ui, icecast, rabbitmq, mailpit, psql + dev login
+tools/pr-review/pr seed  3427   # optional: manufactures a complete 24/7
+                                # demo station (KLBI-LT) that starts playing
 tools/pr-review/pr test  3427 playout   # CI-identical suite, in this stack
 tools/pr-review/pr logs  3427 liquidsoap
 tools/pr-review/pr clean 3427   # stack, volumes, worktree, branch — all gone
@@ -33,9 +35,11 @@ checkout stays untouched.
 
 ## Two branches side by side, measuring the difference
 
-`pr ab` brings up twin playout blocks on one database — block A runs a
-fetched PR, block B runs your current checkout — behind an icecast
-fallback mount. The drills capture what a listener actually hears and
+A "play block" is the pair that puts the schedule on air: one playout
+scheduler plus one liquidsoap engine. `pr ab` brings up two of them on
+one database — block A runs a fetched PR's code, block B runs your
+current checkout — behind an icecast fallback mount, so the only
+variable is the code itself. The drills capture what a listener actually hears and
 level-scan it with ffmpeg, so claims about switching behaviour are
 measured, not argued:
 

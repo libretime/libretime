@@ -390,7 +390,7 @@ case "${1:-}" in
       }
     done
     [ -f "$ds" ] || {
-                      echo "demo_seed.py not found (merge feat/demo-seed or set DEMO_SEED=/path)"; exit 1
+                      echo "demo_seed.py not found (expected at tools/demo-seed/; override with DEMO_SEED=/path)"; exit 1
     }
     python3 "$ds" --url "http://localhost:${base}" \
       --user "${PR_SEED_USER:-admin}" --password "${PR_SEED_PASS:-libretime}" \

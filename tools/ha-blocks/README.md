@@ -1,11 +1,30 @@
-# ha-blocks — twin playout blocks with measured failover
+# ha-blocks — run two playouts side by side, and MEASURE the difference
 
-What this is: a compose overlay + drill harness that runs TWO complete
-"Play the schedule" blocks (playout+liquidsoap each, own config + own cache
-volume) over one shared control plane, with icecast configured so
-`/main.mp3` falls back to `/backup.mp3` when a source dies. Ships patched /
-unpatched playout code per block so acceptance claims can be MEASURED
-against the exact failure they fix.
+A "play block" is the pair that puts the schedule on air: one playout
+scheduler + one liquidsoap engine. This harness runs two of them (A and
+B) against one database and one icecast, with the one twist that is the
+whole point:
+
+**each block can run different code.** `hb up --src-a ../libretime-pr-123`
+mounts that branch's playout code into block A only (or just run
+`tools/pr-review/pr ab 123`, which wires that up for a fetched PR).
+Same shows, same DB, same listener chain — only the code differs. So a
+claim about a playout change ("takeover is seamless", "loudness
+parity", "it rejoins at the right position") becomes a measurement
+between two live outputs instead of an argument about logs.
+
+Listeners sit on icecast `/main.mp3`; if block A's source dies, icecast
+falls back to `/backup.mp3` (block B). The drills capture that listener
+stream and level-scan it with ffmpeg — verdicts are audio, not log
+scrapes:
+
+| drill | what it does | what it proves |
+|---|---|---|
+| sound-parity | pushes the same reference tone into both blocks' harbor, captures both mounts | the two blocks are acoustically interchangeable (Δ dBFS over whole mounts) — the precondition for ever switching between them |
+| takeover | one DJ feeds block A, then A is killed with -9 mid-air | the listener is never dropped and audio resumes from B: measures switch latency + transport continuity |
+| dual-feed | the same DJ output feeds BOTH blocks (the zero-loss industry pattern), A is killed with -9 | the listener notices nothing: expected gap 0 s, contrast is the single-feed takeover number |
+| stale-light | hard-kills A, then polls the UI's source status | the "on air" light lies: status is a plain preference scalar flipped only by graceful disconnect (measured: wrong for >120 s, unbounded) |
+| bookkeeping | registers both services, diffs database rows | bookkeeping is instance-blind: both daemons collide into ONE registration row (last writer wins) |
 
 ## quick start
 ```
