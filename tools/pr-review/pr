@@ -53,13 +53,22 @@ do_setup() {
   compose "$n" run --rm -T -e DJANGO_SUPERUSER_EMAIL=admin@review.local \
     -e DJANGO_SUPERUSER_USERNAME=admin -e DJANGO_SUPERUSER_PASSWORD=libretime \
     api libretime-api createsuperuser --noinput >/dev/null 2>&1 \
-    && echo "admin created: admin / libretime (dev creds, this stack only)" \
-    || echo "admin: admin / libretime (already present, or creation skipped)"
+    && echo "admin created: admin / libretime" \
+    || echo "admin: admin / libretime (migrate seeds the initial superuser; creation skipped)"
   local base
   base=$((10000 + (10#$n % 200) * 16))
   echo "-- smoke --"
-  curl -s -o /dev/null -w "legacy UI :%{http_code}  " "http://localhost:${base}/"
-  docker exec "$(proj "$n")-api-1" curl -s -o /dev/null -w "api :%{http_code}\n" http://localhost:9001/api/v2/version
+  curl -s -o /dev/null -w "legacy UI :%{http_code}  " "http://localhost:${base}/" || true
+  # api answers only after gunicorn binds; retry before crying wolf
+  api_code=000
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    api_code=$(docker exec "$(proj "$n")-api-1" curl -s -o /dev/null -w "%{http_code}" \
+      http://localhost:9001/api/v2/version 2>/dev/null || echo 000)
+    [ "$api_code" = 200 ] && break
+    sleep 3
+  done
+  echo "api :${api_code}"
+  [ "$api_code" = 200 ] || echo "WARN  api not answering - pr logs ${n} api" || true
   # mounted-app fatals are the classic silent failure (config drift etc)
   for s in legacy playout; do
     e=$(docker logs --since 1m "$(proj "$n")-$s-1" 2>&1 | grep -ci "fatal\|ERROR.*500" || true)
@@ -244,7 +253,9 @@ case "${1:-}" in
         compose "$n" up -d
         # services recreated by a config/port change get new container IPs;
         # nginx pins upstreams at start - one cheap restart beats 502 mysteries
-        compose "$n" restart nginx > /dev/null 2>&1 || true
+        # api/worker/legacy cache postgres's container IP at start; a recreate
+    # (any re-up) strands them on the old address until restarted
+    compose "$n" restart nginx api worker legacy > /dev/null 2>&1 || true
         exit 0
       fi
     fi
