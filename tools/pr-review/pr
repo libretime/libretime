@@ -45,6 +45,40 @@ compose() {
     -f docker-compose.pr-review.yml "$@")
 }
 
+do_setup() {
+  local n=$1
+  compose "$n" run --rm legacy make build
+  compose "$n" run --rm api libretime-api migrate
+  # admin bootstrap: fixed dev creds, idempotent (already exists -> skip note)
+  compose "$n" run --rm -T -e DJANGO_SUPERUSER_EMAIL=admin@review.local \
+    -e DJANGO_SUPERUSER_USERNAME=admin -e DJANGO_SUPERUSER_PASSWORD=libretime \
+    api libretime-api createsuperuser --noinput >/dev/null 2>&1 \
+    && echo "admin created: admin / libretime (dev creds, this stack only)" \
+    || echo "admin: admin / libretime (already present, or creation skipped)"
+  local base
+  base=$((10000 + (10#$n % 200) * 16))
+  echo "-- smoke --"
+  curl -s -o /dev/null -w "legacy UI :%{http_code}  " "http://localhost:${base}/"
+  docker exec "$(proj "$n")-api-1" curl -s -o /dev/null -w "api :%{http_code}\n" http://localhost:9001/api/v2/version
+  # mounted-app fatals are the classic silent failure (config drift etc)
+  for s in legacy playout; do
+    e=$(docker logs --since 1m "$(proj "$n")-$s-1" 2>&1 | grep -ci "fatal\|ERROR.*500" || true)
+    [ "$e" = 0 ] || echo "WARN: ${s} logs: ${e} fatal/500 lines in last minute"
+  done
+  echo "login:  admin / libretime (dev creds, this stack only)"
+}
+
+ui_map() {
+  local n=$1 base
+  base=$((10000 + (10#$n % 200) * 16))
+  echo "web ui    http://localhost:${base}          (api/docs on same host)"
+  echo "icecast   http://localhost:$((base + 1))        stream: /main.ogg on this port"
+  echo "rabbitmq  http://localhost:$((base + 8))        (guest/guest)"
+  echo "mailpit   http://localhost:$((base + 9))"
+  echo "psql      localhost:$((base + 6)) libretime/libretime"
+  echo "login     admin / libretime (dev creds, review stacks only)"
+}
+
 port_free() {
   local pt=${1:?port required}
   ! timeout 1 bash -c "echo >/dev/tcp/127.0.0.1/$pt" 2>/dev/null
@@ -164,10 +198,19 @@ case "${1:-}" in
     fi
     write_override "$n"
     echo "worktree: $(wt "$n")  (branch pr-${n})"
+    behind=$(git -C "$ROOT" rev-list --count "pr-${n}..origin/main" 2>/dev/null || echo 0)
+    if [ "${behind}" -gt 20 ] 2>/dev/null; then
+      echo "NOTE      PR head is ${behind} commits behind origin/main."
+      echo "          Untouched services run CURRENT published images either way;"
+      echo "          if a cold build fails (apt 100) this is why - see README"
+      echo "          stale-base playbook: GitHub 'Update branch', or pr sync ${n}."
+    fi
     echo "next:     pr diff ${n}  |  pr up ${n}"
     ;;
   diff)
     n=${2:?usage: pr diff <num>}
+    behind=$(git -C "$ROOT" rev-list --count "pr-${n}..origin/main" 2>/dev/null || echo 0)
+    echo "PR #${n}: ${behind} commits behind origin/main"
     base=$(git -C "$ROOT" merge-base origin/main "pr-${n}")
     title=$(curl -s "https://api.github.com/repos/libretime/libretime/pulls/${n}" |
         python3 -c 'import json,sys; print(json.load(sys.stdin).get("title","?"))' 2> /dev/null || true)
@@ -214,25 +257,23 @@ case "${1:-}" in
     sleep 5
     compose "$n" up -d --no-build 2> /dev/null || true
     compose "$n" restart nginx > /dev/null 2>&1 || true
-    echo "stack up. first run: pr setup ${n}; then pr ui ${n}"
+    if [ ! -f "$HOME/.cache/pr-review/${n}/.setup-done" ]; then
+      echo "-- first boot: running setup (build legacy, migrate, admin) --"
+      do_setup "$n"
+      mkdir -p "$HOME/.cache/pr-review/${n}"
+      touch "$HOME/.cache/pr-review/${n}/.setup-done"
+    else
+      echo "stack up.  pr ui ${n}  for URLs (setup already done)"
+    fi
+    ui_map "$n"
     ;;
   sync)
     sync_pr "${2:?usage: pr sync <num>}"
     ;;
   setup)
-    n=${2:?usage: pr setup <num>}
-    compose "$n" run --rm legacy make build
-    compose "$n" run --rm api libretime-api migrate
-    base=$((10000 + (10#$n % 200) * 16))
-    echo "-- smoke --"
-    curl -s -o /dev/null -w "legacy UI :%{http_code}  " "http://localhost:${base}/"
-    docker exec "$(proj "$n")-api-1" curl -s -o /dev/null -w "api :%{http_code}\n" http://localhost:9001/api/v2/version
-    # mounted-app fatals are the classic silent failure (config drift etc)
-    for s in legacy playout; do
-      e=$(docker logs --since 1m "$(proj "$n")-$s-1" 2>&1 | grep -ci "fatal\|ERROR.*500" || true)
-      [ "$e" = 0 ] || echo "WARN: ${s} logs: ${e} fatal/500 lines in last minute"
-    done
-    echo "create an admin: pr run ${n} api libretime-api createsuperuser"
+    do_setup "${2:?usage: pr setup <num>}"
+    mkdir -p "$HOME/.cache/pr-review/${2}"
+    touch "$HOME/.cache/pr-review/${2}/.setup-done"
     ;;
   test)
     n=${2:?usage: pr test <num> <component>}
@@ -317,14 +358,7 @@ case "${1:-}" in
     git -C "$(wt "$n")" status --short
     ;;
   ui)
-    n=${2:?usage: pr ui <num>}
-    base=$((10000 + (10#$n % 200) * 16))
-    echo "web ui    http://localhost:${base}          (api/docs on same host)"
-    echo "icecast   http://localhost:$((base + 1))        stream: :$((base + 1))/main.ogg"
-    echo "rabbitmq  http://localhost:$((base + 8))        (guest/guest)"
-    echo "mailpit   http://localhost:$((base + 9))"
-    echo "psql      localhost:$((base + 6)) libretime/libretime"
-    ;;
+    ui_map "${2:?usage: pr ui <num>}";;
   seed)
     n=${2:?usage: pr seed <num> [extra demo_seed.py args...]}
     shift 2
