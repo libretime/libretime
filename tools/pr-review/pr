@@ -77,6 +77,16 @@ do_setup() {
   echo "login:  admin / libretime (dev creds, this stack only)"
 }
 
+restart_relink() {
+  # every long-lived app caches postgres'/api's container IP at start, and
+  # nginx resolves its upstreams when it starts: after ANY recreate the
+  # relink must run services FIRST, nginx LAST (nginx early = re-caches the
+  # outgoing api IP = 502 mysteries)
+  compose "$1" restart api worker legacy > /dev/null 2>&1 || true
+  sleep 3
+  compose "$1" restart nginx > /dev/null 2>&1 || true
+}
+
 ui_map() {
   local n=$1 base
   base=$((10000 + (10#$n % 200) * 16))
@@ -252,10 +262,8 @@ case "${1:-}" in
         echo "no buildable service dirs touched - starting stack from published images"
         compose "$n" up -d
         # services recreated by a config/port change get new container IPs;
-        # nginx pins upstreams at start - one cheap restart beats 502 mysteries
-        # api/worker/legacy cache postgres's container IP at start; a recreate
-    # (any re-up) strands them on the old address until restarted
-    compose "$n" restart nginx api worker legacy > /dev/null 2>&1 || true
+        # nginx pins upstreams at start - one cheap relink beats 502 mysteries
+        restart_relink "$n"
         exit 0
       fi
     fi
@@ -267,7 +275,7 @@ case "${1:-}" in
     # can lose the race against api joining the network; idempotent re-up
     sleep 5
     compose "$n" up -d --no-build 2> /dev/null || true
-    compose "$n" restart nginx > /dev/null 2>&1 || true
+    restart_relink "$n"
     if [ ! -f "$HOME/.cache/pr-review/${n}/.setup-done" ]; then
       echo "-- first boot: running setup (build legacy, migrate, admin) --"
       do_setup "$n"
