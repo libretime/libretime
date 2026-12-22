@@ -21,8 +21,8 @@ class StreamPreferences(BaseModel):
     replay_gain_enabled: bool
     replay_gain_offset: float
 
-    # input_auto_switch_off: bool
-    # input_auto_switch_on: bool
+    input_auto_switch_off: bool
+    input_auto_switch_on: bool
     # input_main_user: str
     # input_main_password: str
     # track_fade_in: float
@@ -85,6 +85,8 @@ class Preference(models.Model):
             message_offline=entries.get("off_air_meta") or "Offline",
             replay_gain_enabled=entries.get("enable_replay_gain") == "1",
             replay_gain_offset=float(entries.get("replay_gain_modifier") or 0.0),
+            input_auto_switch_on=entries.get("auto_switch") == "1",
+            input_auto_switch_off=entries.get("auto_transition") == "1",
         )
 
     @classmethod

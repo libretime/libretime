@@ -7257,7 +7257,15 @@ components:
           type: number
           format: double
           readOnly: true
+        input_auto_switch_off:
+          type: boolean
+          readOnly: true
+        input_auto_switch_on:
+          type: boolean
+          readOnly: true
       required:
+        - input_auto_switch_off
+        - input_auto_switch_on
         - input_fade_transition
         - message_format
         - message_offline

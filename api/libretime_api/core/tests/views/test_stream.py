@@ -11,6 +11,8 @@ def test_stream_preferences_get(db, api_client: APIClient):
         "message_offline": "LibreTime - offline",
         "replay_gain_enabled": True,
         "replay_gain_offset": 0.0,
+        "input_auto_switch_off": False,
+        "input_auto_switch_on": False,
     }
 
 

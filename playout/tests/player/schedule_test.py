@@ -427,6 +427,8 @@ def test_get_schedule(schedule, requests_mock, api_client: ApiClient):
             "message_offline": "",
             "replay_gain_enabled": True,
             "replay_gain_offset": -3.5,
+            "input_auto_switch_off": True,
+            "input_auto_switch_on": True,
         },
     )
 
@@ -680,6 +682,8 @@ def _live_prefs(requests_mock, base_url):
             "message_offline": "",
             "replay_gain_enabled": False,
             "replay_gain_offset": 0.0,
+            "input_auto_switch_off": True,
+            "input_auto_switch_on": True,
         },
     )
 
