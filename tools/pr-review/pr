@@ -49,12 +49,20 @@ do_setup() {
   local n=$1
   compose "$n" run --rm legacy make build
   compose "$n" run --rm api libretime-api migrate
-  # admin bootstrap: fixed dev creds, idempotent (already exists -> skip note)
-  compose "$n" run --rm -T -e DJANGO_SUPERUSER_EMAIL=admin@review.local \
-    -e DJANGO_SUPERUSER_USERNAME=admin -e DJANGO_SUPERUSER_PASSWORD=libretime \
-    api libretime-api createsuperuser --noinput >/dev/null 2>&1 \
-    && echo "admin created: admin / libretime" \
-    || echo "admin: admin / libretime (migrate seeds the initial superuser; creation skipped)"
+  # admin contract: whatever seeded the user row (createsuperuser env is
+  # unreliable through compose run; the row arrived email=None), the review
+  # stack ends with KNOWN dev creds - or setup fails loudly.
+  compose "$n" run --rm -T api libretime-api shell -c "
+from django.contrib.auth import get_user_model
+U = get_user_model()
+u, created = U.objects.get_or_create(username='admin',
+    defaults={'role': 'A', 'is_staff': True, 'is_superuser': True,
+              'email': 'admin@review.local'})
+u.role = 'A'; u.is_staff = True; u.is_superuser = True
+u.set_password('libretime'); u.save()
+print('admin', 'created' if created else 'adopted', '- password pinned')
+" >/dev/null 2>&1 && echo "login:  admin / libretime (dev creds, this stack only)" \
+    || { echo "FAIL  could not pin admin credentials - pr run ${n} api libretime-api shell"; return 1; }
   local base
   base=$((10000 + (10#$n % 200) * 16))
   echo "-- smoke --"
