@@ -6,6 +6,14 @@ This page describes the different way to run LibreTime in a development environm
 
 The recommended development environment is the [docker-compose setup](#docker-compose).
 
+## Reviewing pull requests
+
+Reviewing a pull request in a running stack (without touching your own
+checkout) is covered in [Reviewing pull requests](reviewing-pull-requests.md):
+one PR as an isolated full stack, or two branches side by side with
+measured failover drills — both plain docker, no virtual machine.
+
+
 ## Docker-compose
 
 To setup a docker-compose development environment, run the following commands:
