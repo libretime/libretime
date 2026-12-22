@@ -9,7 +9,12 @@
 #   pr setup <num>    one-time: legacy build, api migrate, create superuser
 #   pr test  <num> <component>   run a component's CI test suite (api|playout|analyzer|shared)
 #   pr hooks <num>    run the repo's pre-commit hooks over the PR diff (CI-identical gates)
-#   pr push  <num>    push THIS worktree's branch to the robbt fork (name resolved, not typed)
+#   pr push  <num>    push THIS worktree's branch to your fork remote
+#                     (remote: $LT_PUSH_REMOTE, else a non-libretime remote, else hint)
+#   pr ab    <num> [--against PATH]
+#                     twin blocks: A runs the PR, B runs PATH (default: this
+#                     checkout) - the A/B rig from tools/ha-blocks, wired
+#   doctor            check host prerequisites (docker daemon, compose v2)
 #   pr ui    <num>    print the URLs for this review
 #   pr seed  <num>    build the KLBI-LT demo station into the running stack
 #                     (env: DEMO_SEED=/path/to/demo_seed.py, PR_SEED_USER/PASS)
@@ -38,6 +43,21 @@ compose() {
     env "${envs[@]+"${envs[@]}"}" \
     docker compose -f docker-compose.yml -f docker-compose.override.yml \
     -f docker-compose.pr-review.yml "$@")
+}
+
+port_free() {
+  local pt=${1:?port required}
+  ! timeout 1 bash -c "echo >/dev/tcp/127.0.0.1/$pt" 2>/dev/null
+}
+
+doctor() {
+  local ok=0
+  docker info >/dev/null 2>&1 || { echo "FAIL  docker daemon not reachable"; ok=1; }
+  docker compose version >/dev/null 2>&1 || { echo "FAIL  docker compose v2 plugin missing"; ok=1; }
+  command -v curl >/dev/null 2>&1 || { echo "FAIL  curl missing"; ok=1; }
+  command -v ffmpeg >/dev/null 2>&1 || echo "NOTE  ffmpeg missing (pr seed + hb drills need it)"
+  [ "$ok" = 0 ] && echo "ok: docker daemon, compose v2, curl"
+  return "$ok"
 }
 
 # which services does the PR actually touch? (build only those from source;
@@ -110,7 +130,8 @@ YML
 # closed ports. Generate a window-correct config OUTSIDE the worktree (the PR
 # tree stays pristine) and point LIBRETIME_CONFIG_FILEPATH at it via compose().
 write_config() {
-  local n=$1 base=$((10000 + (10#$n % 200) * 16)) cfg
+  local n=$1 base cfg
+  base=$((10000 + (10#$n % 200) * 16))
   cfg="$HOME/.cache/pr-review/${n}/config.yml"
   mkdir -p "$(dirname "$cfg")"
   sed -e "s|^  public_url: http://localhost:8080$|  public_url: http://localhost:${base}|" \
@@ -158,6 +179,16 @@ case "${1:-}" in
   up)
     n=${2:?usage: pr up <num> [services...]}
     shift 2
+    doctor
+    base=$((10000 + (10#$n % 200) * 16))
+    if ! docker ps --filter "name=$(proj "$n")" --quiet | grep -q .; then
+      for pt in $(seq "$((base + 1))" "$((base + 8))"); do
+        port_free "$pt" || {
+          echo "FAIL  host port $pt busy (PR $n window $((base + 1))-$((base + 8)))"
+          echo "      another review with a colliding PR number, or a foreign stack;"
+          echo "      find it: ss -ltnp | grep :$pt"; exit 1; }
+      done
+    fi
     [ -f "$(wt "$n")/docker-compose.pr-review.yml" ] || write_override "$n"
     # regenerate on every up: dev/config.yml may have changed on the PR branch
     write_config "$n"
@@ -227,7 +258,42 @@ case "${1:-}" in
     b=$(git -C "$dir" branch --show-current)
     echo "worktree: $dir"
     echo "branch:   $b"
-    git -C "$dir" push robbt "$b" "${@:3}"
+    # fork remote: explicit env wins; else first remote whose URL is a
+    # LibreTime clone that is NOT upstream itself
+    remote="${LT_PUSH_REMOTE:-}"
+    if [ -z "$remote" ]; then
+      while read -r name url; do
+        case "$url" in
+          *libretime*) ;;
+          *) continue ;;
+        esac
+        case "$url" in
+          *libretime/libretime*) continue ;;   # upstream itself is not a fork
+        esac
+        remote="$name"; break
+      done < <(git -C "$dir" remote -v | awk '{print $1, $2}' | sort -u -k1,1)
+    fi
+    [ -n "$remote" ] || {
+      echo "no fork remote found. Add one (or set LT_PUSH_REMOTE):"
+      echo "  git remote add myfork git@github.com:YOU/libretime.git"
+      exit 1; }
+    echo "remote:   $remote"
+    git -C "$dir" push "$remote" "$b" "${@:3}"
+
+    ;;
+  ab)
+    n=${2:?usage: pr ab <num> [--against PATH]}
+    against="$ROOT"
+    [ "${3:-}" = "--against" ] && against="$(cd "${4:?usage: pr ab <num> --against PATH}" && pwd)"
+    [ -d "$(wt "$n")/playout" ] || {
+      echo "no worktree for PR $n - run: tools/pr-review/pr fetch $n"; exit 1; }
+    if [ -n "$(git -C "$against" status --porcelain 2>/dev/null)" ]; then
+      echo "NOTE  --against tree is dirty: block B runs its uncommitted code"
+    fi
+    echo "A/B blocks:  A = pr-$n   ($(wt "$n"))"
+    echo "             B = $(git -C "$against" branch --show-current)   ($against)"
+    exec "$ROOT/tools/ha-blocks/hb" up --src-a "$(wt "$n")" --src-b "$against"
+
     ;;
   hooks)
     n=${2:?usage: pr hooks <num>}
@@ -292,6 +358,7 @@ case "${1:-}" in
     git -C "$ROOT" branch -D "pr-${n}" 2> /dev/null || true
     echo "PR #${n} review cleaned"
     ;;
+  doctor) doctor;;
   list)
     git -C "$ROOT" worktree list | grep -- "-pr-" || echo "no active PR worktrees"
     docker ps --format '{{.Names}}' | grep "^lr-pr-" | sed 's/^/running: /' || true

@@ -60,3 +60,6 @@ cc_pref scalars assume exactly one engine — ls_script writes them).
 * `drills/cold-rejoin.py`: restart block B mid-show ± our #3406 branch ->
   rejoin position delta = the PR's acceptance table.
 * silence-switch drill with tools/silence-watcher (policy+hysteresis).
+
+Pair with `tools/pr-review/pr` (single-PR stack); `pr ab <num>`
+brings this rig up with a PR as block A.
