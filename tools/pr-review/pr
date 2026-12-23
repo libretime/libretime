@@ -405,9 +405,11 @@ case "${1:-}" in
     [ -f "$ds" ] || {
                       echo "demo_seed.py not found (expected at tools/demo-seed/; override with DEMO_SEED=/path)"; exit 1
     }
+    mkdir -p "$HOME/.cache/pr-review/${n}/klbi-demo"
     python3 "$ds" --url "http://localhost:${base}" \
       --user "${PR_SEED_USER:-admin}" --password "${PR_SEED_PASS:-libretime}" \
       --container "$(proj "$n")-legacy-1" --pg "$(proj "$n")-postgres-1" \
+      --out "${LT_DEMO_OUT:-$HOME/.cache/pr-review/${n}/klbi-demo}" \
       all "$@"
     echo "station live: http://localhost:${base} - Calendar shows the 24/7 grid;"
     echo "scenario: pr seed ${n} --help via demo_seed.py scenario repeat-filler-hang (disarm after!)"
@@ -424,8 +426,9 @@ case "${1:-}" in
     git -C "$ROOT" branch -D "pr-${n}" 2> /dev/null || true
     echo "PR #${n} review cleaned"
     
-    # stamp lifetime = volume lifetime: wiped volumes must re-trigger setup
-    rm -f "$HOME/.cache/pr-review/${2}/.setup-done"
+    # state lifetime = volume lifetime: setup stamp, config AND the demo-
+    # seed state dir all die with the stack
+    rm -rf "$HOME/.cache/pr-review/${2}"
     ;;
   doctor) doctor;;
   list)

@@ -226,6 +226,11 @@ def cmd_upload(args):
         base = (r.get("filepath") or "").rsplit("/", 1)[-1]
         if base:
             server_stems.setdefault(base.split("_")[0].rsplit(".", 1)[0], r["id"])
+    # a virgin server with a rich local map means the stack was wiped
+    # (pr clean / rebuilt volumes): local records are history, not truth
+    if not rows and uploaded:
+        print("server holds no files - discarding stale local upload state")
+        uploaded = {}
     for f in manifest:
         stem = f["filename"].rsplit(".", 1)[0]
         if stem in server_stems:
