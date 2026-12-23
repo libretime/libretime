@@ -67,6 +67,26 @@ $(document).ready(function () {
       statusStr = self.IMPORT_STATUS_CODES[importStatusCode].message;
     }
 
+    if (importStatusCode == 2) {
+      // The analyzer PATCHes the failure reason into the file's comment
+      // field (see libretime_analyzer.status_reporter); when present,
+      // show it instead of the bare generic label. The endpoint already
+      // html-escapes all strings (SecurityHelper::htmlescape_recursive).
+      var reason = (full.comment || "").trim();
+      if (reason !== "") {
+        var shortReason =
+          reason.length > 60
+            ? reason.slice(0, 60).replace(/\s+$/, "") + "…"
+            : reason;
+        statusStr =
+          '<span title="' +
+          reason +
+          '">' +
+          sprintf($.i18n._("Import failed: %s"), shortReason) +
+          "</span>";
+      }
+    }
+
     return statusStr;
   };
 

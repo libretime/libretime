@@ -189,9 +189,16 @@ class StatusReporter:
         callback_api_key: str,
         metadata: dict,
     ):
-        """Report the extracted metadata and status of the successfully imported file
+        """Report the extracted metadata and status of the imported file
         to the callback URL (which should be the Airtime File Upload API)
+
+        A failed pipeline run carries its cause in "reason"; the REST API
+        has no dedicated field for it, so it is mapped onto the file's
+        comment, mirroring report_failure below.
         """
+        if "reason" in metadata:
+            metadata.setdefault("comment", metadata.pop("reason"))
+
         put_payload = json.dumps(metadata)
         StatusReporter._send_http_request(
             PicklableHttpRequest(

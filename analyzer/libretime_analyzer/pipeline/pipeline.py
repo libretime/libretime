@@ -104,7 +104,10 @@ class Pipeline:
         except UnplayableFileError as exception:
             logger.exception(exception)
             metadata["import_status"] = PipelineStatus.FAILED
-            metadata["reason"] = "The file could not be played."
+            metadata["reason"] = str(exception) or "The file could not be played."
+            # Hand the failure metadata to the caller before unwinding;
+            # otherwise the reason dies with this frame.
+            queue.put(metadata)
             raise exception
         except Exception as exception:
             logger.exception(exception)
