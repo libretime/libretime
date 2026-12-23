@@ -376,15 +376,6 @@ def cmd_station(args):
     subprocess.run(["docker", "exec", args.container, "timeout", "120", "php", "/tmp/trigger.php"],
                    capture_output=True, text=True)
 
-    # the trigger only fills instances starting within autoload_lead_time;
-    # a one-shot seeded calendar must fill EVERY live-or-future instance
-    # (build_all.php mirrors the platform loop, widened - see its header)
-    subprocess.run(["docker", "cp", str(HERE / "build_all.php"), f"{args.container}:/tmp/build_all.php"], check=True)
-    rb = subprocess.run(["docker", "exec", args.container, "timeout", "300", "php", "/tmp/build_all.php"],
-                        capture_output=True, text=True)
-    for ln in rb.stdout.splitlines():
-        if "instances built" in ln:
-            print(ln)
 
     # demo webstream row (direct SQL: v2 POST currently 500s, creator unwired)
     try:
@@ -500,6 +491,25 @@ def cmd_blocks(args):
             added += 1
     print(f"blocks: {len(created['blocks'])}, playlists: "
           f"{len(created['playlists'])}, contents added: {added}")
+
+
+def cmd_build(args):
+    """Fill EVERY live-or-future instance from the (now materialized) blocks.
+
+    Runs last on purpose: instances only exist after the station phase's API
+    requests trip the legacy populate hook, and the blocks only have contents
+    after the blocks phase. The platform itself fills just the
+    autoload_lead_time window; a one-shot seeder must not wait days for each
+    window to roll around (see build_all.php header)."""
+    subprocess.run(["docker", "cp", str(HERE / "build_all.php"), f"{args.container}:/tmp/build_all.php"], check=True)
+    rb = subprocess.run(["docker", "exec", args.container, "timeout", "300", "php", "/tmp/build_all.php"],
+                        capture_output=True, text=True)
+    for ln in rb.stdout.splitlines():
+        if "instances built" in ln:
+            print(ln)
+    if "instances built: 0" in rb.stdout:
+        sys.exit("build: nothing to fill - no unbuilt live-or-future instances? "
+                 "(station/blocks phase must run first)")
 
 
 def cmd_ltime(args):
@@ -648,7 +658,7 @@ def main():
     p.add_argument("--container", default="lr-pr-3375-legacy-1", help="legacy container for block creation")
     p.add_argument("--php", default="lr-pr-3375-api-1", help="api container (Proseed/PHP seeding)")
     p.add_argument("--pg", default="lr-pr-3375-postgres-1", help="postgres container for seed SQL")
-    p.add_argument("command", choices=["gen", "upload", "station", "blocks", "ltime", "verify", "scenario", "all", "reset"])
+    p.add_argument("command", choices=["gen", "upload", "station", "blocks", "ltime", "verify", "scenario", "all", "build", "reset"])
     p.add_argument("args", nargs="*")
     a = p.parse_args()
     a.name = a.args[0] if a.args else "repeat-filler-hang"
@@ -656,7 +666,7 @@ def main():
      "ltime": cmd_ltime, "reset": cmd_reset,
      "verify": cmd_verify,
      "scenario": cmd_scenario,
-     "all": lambda a: [c(a) for c in (cmd_gen, cmd_upload, cmd_station, cmd_blocks, cmd_ltime)]}[a.command](a)
+     "all": lambda a: [c(a) for c in (cmd_gen, cmd_upload, cmd_station, cmd_blocks, cmd_build, cmd_ltime)]}[a.command](a)
 
 
 if __name__ == "__main__":

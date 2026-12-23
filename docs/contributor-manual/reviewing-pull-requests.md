@@ -31,7 +31,10 @@ Isolation is by PR number: each review gets its own compose project
 (`lr-pr-N`), its own host port window (`10000 + (N % 200) * 16`), its
 own volumes and its own git worktree beside the clone
 (`../libretime-pr-N`). Several reviews run side by side, and your own
-checkout stays untouched.
+checkout stays untouched. The isolation is per **machine**, not per
+clone: two checkouts of the repo reviewing the same PR number share one
+stack (`pr up` from the second sees the first's volumes and joins it —
+seeding then reports "already present" and self-heals).
 
 ## Two branches side by side, measuring the difference
 

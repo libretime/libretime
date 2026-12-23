@@ -418,17 +418,22 @@ case "${1:-}" in
     # verify by AUDIO, not by optimistic log-grepping: sample the mount.
     # Anything louder than the -9x dBFS silence-source floor is real program.
     if command -v ffmpeg > /dev/null 2>&1; then
-      echo "listening on :$((base + 1))/main.ogg for 10s ..."
-      lvl=$(ffmpeg -nostats -t 10 -i "http://localhost:$((base + 1))/main.ogg" \
-            -af volumedetect -f null - 2>&1 |
-            awk '/mean_volume/ {gsub(/dB$/, "", $5); print $5; exit}')
-      if [ -z "$lvl" ]; then
-        echo "NO STREAM captured from /main.ogg - pr logs ${n} liquidsoap"
-      elif [ "$(awk -v l="$lvl" 'BEGIN { print (l > -40) ? 1 : 0 }')" = 1 ]; then
-        echo "ON AIR: mean ${lvl} dBFS - the station is audible"
-      else
-        echo "SILENCE: mean ${lvl} dBFS (schedule not reaching air) - pr logs ${n} playout"
-      fi
+      # playout absorbs the schedule on its own cycle (up to ~2 min); poll
+      # patiently, then give a verdict a reviewer can act on unaided
+      echo "listening on :$((base + 1))/main.ogg (playout settles within ~2 min) ..."
+      verdict=""
+      for _try in 1 2 3 4 5 6 7 8; do
+        sleep 30
+        lvl=$(ffmpeg -nostats -t 8 -i "http://localhost:$((base + 1))/main.ogg" \
+              -af volumedetect -f null - 2>&1 |
+              awk '/mean_volume/ {gsub(/dB$/, "", $5); print $5; exit}')
+        [ -z "$lvl" ] && continue
+        if [ "$(awk -v l="$lvl" 'BEGIN { print (l > -40) ? 1 : 0 }')" = 1 ]; then
+          verdict="ON AIR: mean ${lvl} dBFS - the station is audible"
+          break
+        fi
+      done
+      echo "${verdict:-SILENCE after 4 min (last sample ${lvl:-none} dBFS) - pr logs ${n} playout}"
     fi
     echo "scenario: pr seed ${n} --help via demo_seed.py scenario repeat-filler-hang (disarm after!)"
     ;;

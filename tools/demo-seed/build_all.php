@@ -29,6 +29,17 @@ foreach ([
 $application = new Zend_Application(APPLICATION_ENV, CONFIG_PATH . '/application.ini');
 $application->bootstrap();
 
+// make our own instances first: the platform populates them only from
+// legacy web requests (RabbitMqPlugin::dispatchLoopShutdown) or inside the
+// lead-time-gated task - a one-shot seeder cannot wait for either
+try {
+    $m = new ReflectionMethod('AutoPlaylistManager', 'populateUpcomingShowInstances');
+    $m->setAccessible(true);
+    $m->invoke(null);
+} catch (Throwable $e) {
+    fwrite(STDERR, "populate skipped: " . $e->getMessage() . "\n");
+}
+
 $now = new DateTime('now', new DateTimeZone('UTC'));
 $targets = CcShowInstancesQuery::create()
     ->filterByDbModifiedInstance(false)
