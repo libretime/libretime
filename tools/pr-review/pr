@@ -289,6 +289,11 @@ case "${1:-}" in
       do_setup "$n"
       mkdir -p "$HOME/.cache/pr-review/${n}"
       touch "$HOME/.cache/pr-review/${n}/.setup-done"
+      # setup takes minutes; liquidsoap's /api/v2/info boot race may have
+      # killed it (exits 1, no supervisor). Revive and relink before anyone
+      # notices silence where the 24/7 demo should be.
+      compose "$n" up -d --no-build > /dev/null 2>&1 || true
+      restart_relink "$n"
     else
       echo "stack up.  pr ui ${n}  for URLs (setup already done)"
     fi
