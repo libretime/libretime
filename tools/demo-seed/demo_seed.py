@@ -313,7 +313,7 @@ def _weekly_template():
 def cmd_station(args):
     from datetime import datetime, timedelta
     api = Api(args.url, args.user, args.password)
-    anchor = next_monday_noon()
+    anchor = grid_anchor()
     template = _weekly_template()
 
     existing = api_all(api, f"{API}/shows")
@@ -600,10 +600,17 @@ def cmd_reset(args):
           "in-place reset is intentionally out of scope for v1")
 
 
-def next_monday_noon():
-    from datetime import datetime, timedelta
-    d = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
-    return d + timedelta(days=(7 - d.weekday()) % 7 or 7)
+def grid_anchor():
+    """Anchor the weekly grid at TODAY 00:00 UTC - the container's own clock.
+
+    A future anchor (this used to be next Monday, in HOST-local time) makes
+    a station that is scheduled 24/7 play silence until the pattern
+    starts: a station-shaped hole, sized by what day it runs on. Any date
+    anchor works for the grid itself (the seven day-offsets travel with it,
+    so the weekday mapping stays self-consistent); only "anchor <= now"
+    makes the demo audible the moment seeding finishes."""
+    from datetime import datetime, timezone
+    return datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
 
 
 def main():

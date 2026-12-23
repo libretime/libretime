@@ -418,6 +418,9 @@ case "${1:-}" in
     git -C "$ROOT" worktree remove --force "$(wt "$n")" 2> /dev/null || rm -rf "$(wt "$n")"
     git -C "$ROOT" branch -D "pr-${n}" 2> /dev/null || true
     echo "PR #${n} review cleaned"
+    
+    # stamp lifetime = volume lifetime: wiped volumes must re-trigger setup
+    rm -f "$HOME/.cache/pr-review/${2}/.setup-done"
     ;;
   doctor) doctor;;
   list)
