@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """DRILL bookkeeping — with a live track on both blocks, does play-history
 double? (Both engines report their own on-air events to the same DB.)"""
+
 import sys, os, time
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import measure as M
 
@@ -20,6 +22,8 @@ print("deltas: history +{}  listener-samples +{}  service-rows +{}".format(*d))
 print("NOTE: listener samples are polled independently by EACH block's stats")
 print("      thread -> doubling here means every downstream listener report")
 print("      (UI widget, directory pings) is multiplied by block count.")
-print("NOTE: harbor/live-source sessions may not create history rows at all"
-      " (history tracks scheduled items) - the decisive measurement lands"
-      " with seed.py scheduled items; this run is the pre-baseline.")
+print(
+    "NOTE: harbor/live-source sessions may not create history rows at all"
+    " (history tracks scheduled items) - the decisive measurement lands"
+    " with seed.py scheduled items; this run is the pre-baseline."
+)

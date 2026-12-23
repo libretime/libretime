@@ -215,7 +215,7 @@ case "${1:-}" in
     # local review merges (pr sync) conflict with forced upstream updates;
     # reset the worktree to the fetched head when nothing is being merged
     if [ -d "$(wt "$n")/.git" ] || [ -f "$(wt "$n")/.git" ]; then
-      ( 
+      (
         cd "$(wt "$n")" && git merge --quiet --abort 2> /dev/null || true
         if [ -z "$(git status --porcelain)" ]; then
                                                     git reset --hard -q "pr-${n}"
@@ -448,7 +448,7 @@ case "${1:-}" in
     git -C "$ROOT" worktree remove --force "$(wt "$n")" 2> /dev/null || rm -rf "$(wt "$n")"
     git -C "$ROOT" branch -D "pr-${n}" 2> /dev/null || true
     echo "PR #${n} review cleaned"
-    
+
     # state lifetime = volume lifetime: setup stamp, config AND the demo-
     # seed state dir all die with the stack
     rm -rf "$HOME/.cache/pr-review/${2}"

@@ -2,7 +2,9 @@
 """DRILL stale-light — kill a block's engine HARD while its harbor is
 live; how long does /api/v2/stream/state keep insisting input_main_connected?
 (The cc_pref scalars are written by on_disconnect, which a SIGKILL never runs.)"""
+
 import sys, os, time
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import measure as M
 
@@ -22,8 +24,12 @@ while time.time() - t0 < 120:
     time.sleep(2)
 M.stop_push()
 if lie is None:
-    print("VERDICT: 120 s after kill -9 the UI STILL reports the DJ connected"
-          " (until A restarts, disconnects, or a human flips it).")
+    print(
+        "VERDICT: 120 s after kill -9 the UI STILL reports the DJ connected"
+        " (until A restarts, disconnects, or a human flips it)."
+    )
 else:
-    print(f"VERDICT: stale-light half-life: {lie:.0f}s (someone/something corrected it)")
+    print(
+        f"VERDICT: stale-light half-life: {lie:.0f}s (someone/something corrected it)"
+    )
 M.start("liquidsoap")
