@@ -415,6 +415,21 @@ case "${1:-}" in
       --out "${LT_DEMO_OUT:-$HOME/.cache/pr-review/${n}/klbi-demo}" \
       all "$@"
     echo "station live: http://localhost:${base} - Calendar shows the 24/7 grid;"
+    # verify by AUDIO, not by optimistic log-grepping: sample the mount.
+    # Anything louder than the -9x dBFS silence-source floor is real program.
+    if command -v ffmpeg > /dev/null 2>&1; then
+      echo "listening on :$((base + 1))/main.ogg for 10s ..."
+      lvl=$(ffmpeg -nostats -t 10 -i "http://localhost:$((base + 1))/main.ogg" \
+            -af volumedetect -f null - 2>&1 |
+            awk '/mean_volume/ {gsub(/dB$/, "", $5); print $5; exit}')
+      if [ -z "$lvl" ]; then
+        echo "NO STREAM captured from /main.ogg - pr logs ${n} liquidsoap"
+      elif [ "$(awk -v l="$lvl" 'BEGIN { print (l > -40) ? 1 : 0 }')" = 1 ]; then
+        echo "ON AIR: mean ${lvl} dBFS - the station is audible"
+      else
+        echo "SILENCE: mean ${lvl} dBFS (schedule not reaching air) - pr logs ${n} playout"
+      fi
+    fi
     echo "scenario: pr seed ${n} --help via demo_seed.py scenario repeat-filler-hang (disarm after!)"
     ;;
   logs)

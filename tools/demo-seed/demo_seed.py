@@ -376,6 +376,16 @@ def cmd_station(args):
     subprocess.run(["docker", "exec", args.container, "timeout", "120", "php", "/tmp/trigger.php"],
                    capture_output=True, text=True)
 
+    # the trigger only fills instances starting within autoload_lead_time;
+    # a one-shot seeded calendar must fill EVERY live-or-future instance
+    # (build_all.php mirrors the platform loop, widened - see its header)
+    subprocess.run(["docker", "cp", str(HERE / "build_all.php"), f"{args.container}:/tmp/build_all.php"], check=True)
+    rb = subprocess.run(["docker", "exec", args.container, "timeout", "300", "php", "/tmp/build_all.php"],
+                        capture_output=True, text=True)
+    for ln in rb.stdout.splitlines():
+        if "instances built" in ln:
+            print(ln)
+
     # demo webstream row (direct SQL: v2 POST currently 500s, creator unwired)
     try:
         subprocess.run(["docker", "exec", args.pg, "psql", "-U", "libretime", "-d", "libretime", "-c",
@@ -463,6 +473,13 @@ def cmd_blocks(args):
                        capture_output=True, text=True)
     if r.returncode != 0:
         sys.exit("blocks_seed.php failed: " + (r.stderr or r.stdout)[-800:])
+    # criteria rows exist now; the platform resolves them into contents ONLY
+    # on a UI click - do the click here (see fill_blocks.php header)
+    subprocess.run(["docker", "cp", str(HERE / "fill_blocks.php"), f"{args.container}:/tmp/fill_blocks.php"], check=True)
+    rf = subprocess.run(["docker", "exec", args.container, "timeout", "180", "php", "/tmp/fill_blocks.php"],
+                        capture_output=True, text=True)
+    filled = sum(1 for ln in rf.stdout.splitlines() if "filled with" in ln and " 0 items" not in ln)
+    print(f"smartblocks materialized: {filled} blocks with media")
     created = json.loads(r.stdout[r.stdout.index("{"):])
     # playlist -> block membership via the v2 API (serializer owns the
     # kind/offset semantics)
