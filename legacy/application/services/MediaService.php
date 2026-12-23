@@ -1,5 +1,7 @@
 <?php
 
+use PhpAmqpLib\Exception\AMQPExceptionInterface;
+
 class Application_Service_MediaService
 {
     public const PENDING_FILE_TIMEOUT_SECONDS = 3600;
@@ -53,7 +55,7 @@ class Application_Service_MediaService
                 $fileId,
                 $fileTrackTypeId
             );
-        } catch (Exception $e) {
+        } catch (AMQPExceptionInterface $e) {
             // The upload failed, don't leave the file behind in "organize"
             if (file_exists($newTempFilePath)) {
                 unlink($newTempFilePath);
