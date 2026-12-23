@@ -195,6 +195,9 @@ write_config() {
   base=$((10000 + (10#$n % 200) * 16))
   cfg="$HOME/.cache/pr-review/${n}/config.yml"
   mkdir -p "$(dirname "$cfg")"
+  # docker conjures missing bind-mount sources into existence as root-owned
+  # DIRECTORIES (wiped cache + running stack) - this exact path only
+  [ -d "$cfg" ] && rm -rf "$cfg"
   sed -e "s|^  public_url: http://localhost:8080$|  public_url: http://localhost:${base}|" \
       -e "s|public_url: https\?://localhost:8443/|public_url: http://localhost:$((base + 1))/|g" \
       -e "s|public_url: https\?://localhost:8001/|public_url: http://localhost:$((base + 3))/|g" \
