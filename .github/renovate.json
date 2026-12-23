@@ -33,7 +33,7 @@
       "rangeStrategy": "widen"
     },
     {
-      "matchManagers": ["github-actions", "pre-commit"],
+      "matchManagers": ["pre-commit"],
       "automerge": true,
       "automergeType": "branch"
     }

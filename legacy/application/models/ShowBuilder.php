@@ -9,13 +9,13 @@ class Application_Model_ShowBuilder
     // in UTC timezone
     private $endDT;
 
-    private $user;
+    private ?Application_Model_User $user;
     private $opts;
 
     private $pos;
     private $contentDT;
-    private $epoch_now;
-    private $currentShow;
+    private float $epoch_now;
+    private bool $currentShow;
     private $currentShowId;
 
     private $showInstances = [];

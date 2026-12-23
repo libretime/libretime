@@ -51,6 +51,20 @@ def test_liq_conn_help(liq_conn: LiquidsoapConnection, snapshot, liq_version_par
     assert result == snapshot
 
 
+def test_liq_conn_refused_command(liq_conn: LiquidsoapConnection, caplog):
+    # A command name that exists in no liquidsoap version: the server must
+    # refuse it, and the refusal must reach the error log, not only debug.
+    liq_conn.write("this_command_does_not_exist")
+    with caplog.at_level(logging.ERROR):
+        result = liq_conn.read()
+
+    assert result.startswith("ERROR")
+    assert any(
+        rec.levelno == logging.ERROR and "refused the command" in rec.getMessage()
+        for rec in caplog.records
+    )
+
+
 def test_liq_conn_raises():
     liq_conn = LiquidsoapConnection(host="localhost", port=12345)
 
