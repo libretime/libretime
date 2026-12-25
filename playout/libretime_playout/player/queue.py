@@ -26,7 +26,7 @@ class PypoLiqQueue(Thread):
         self.queue = future_queue
         self.liquidsoap = liquidsoap
 
-    def main(self) -> None:
+    def main(self) -> None:  # pylint: disable=too-many-branches
         time_until_next_play = None
         schedule_deque: deque[AnyEvent] = deque()
         media_schedule = None
