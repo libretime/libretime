@@ -4,6 +4,9 @@ coverage:
     project: off
     patch: off
 
+ignore:
+  - "**/*.liq"
+
 flags:
   analyzer:
     paths:

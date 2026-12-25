@@ -57,6 +57,17 @@ queue = add(!sources, normalize=false)
 queue = insert_metadata(queue)
 dynamic_metadata_callback := queue.insert_metadata
 
+# When all four request.equeue sources are momentarily empty between
+# consecutive scheduled tracks, add(!sources) has no ready children and
+# becomes unavailable.  The switch:blank+schedule then falls through to the
+# Auto DJ `default` source and fires the full input_fade_transition crossfade,
+# producing an audible artifact even though the inter-track gap is sub-second.
+# blank(duration=5.) bridges that sub-second gap without permanently blocking
+# the Auto DJ: after 5 s of silence it exhausts itself, making the fallback
+# unavailable so the switch correctly falls through to Auto DJ for shows that
+# have no scheduled content (e.g. an Auto DJ show with an empty queue).
+queue = fallback(id="schedule_blank_guard", track_sensitive=false, [queue, blank(duration=5.)])
+
 output.dummy(fallible=true, queue)
 
 #http = input.http_restart(id="http")
