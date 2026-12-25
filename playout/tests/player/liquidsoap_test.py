@@ -81,3 +81,49 @@ def test_disconnect_source_kicks_harbor_too():
 
     liq_client.source_switch_status.assert_called_once_with("live_dj", False)
     liq_client.harbor_kick.assert_called_once_with("live_dj")
+
+
+def test_switch_source_kicks_harbor_when_dj_turned_off():
+    """Turning a DJ source off via switch_source must also kick the harbor
+    so the encoder disconnects at show end even if the kick_out ActionEvent
+    was dropped by a concurrent update_schedule message."""
+    for sourcename in ("live_dj", "master_dj"):
+        liq_client = MagicMock()
+        telnet = TelnetLiquidsoap(liq_client, MagicMock())
+
+        telnet.switch_source(sourcename, "off")
+
+        liq_client.source_switch_status.assert_called_once_with(sourcename, False)
+        liq_client.harbor_kick.assert_called_once_with(sourcename)
+
+
+def test_switch_source_does_not_kick_harbor_when_turned_on():
+    """Turning a source on must never trigger a harbor kick."""
+    liq_client = MagicMock()
+    telnet = TelnetLiquidsoap(liq_client, MagicMock())
+
+    telnet.switch_source("live_dj", "on")
+
+    liq_client.harbor_kick.assert_not_called()
+
+
+def test_switch_source_does_not_kick_harbor_for_scheduled_play():
+    """scheduled_play is not a harbor input; switching it off must not kick."""
+    liq_client = MagicMock()
+    telnet = TelnetLiquidsoap(liq_client, MagicMock())
+
+    telnet.switch_source("scheduled_play", "off")
+
+    liq_client.harbor_kick.assert_not_called()
+
+
+def test_switch_source_swallows_harbor_kick_oserror():
+    """An OSError from harbor_kick during switch_source must not propagate
+    so a missing or unreachable harbor does not break scheduling."""
+    liq_client = MagicMock()
+    liq_client.harbor_kick.side_effect = OSError("connection refused")
+    telnet = TelnetLiquidsoap(liq_client, MagicMock())
+
+    telnet.switch_source("live_dj", "off")  # must not raise
+
+    liq_client.harbor_kick.assert_called_once_with("live_dj")
