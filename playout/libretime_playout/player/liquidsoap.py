@@ -122,17 +122,6 @@ class TelnetLiquidsoap:
         try:
             logger.debug('Switching source: %s to "%s" status', sourcename, status)
             self.liq_client.source_switch_status(sourcename, status == "on")
-            # Also kick the harbor when switching a DJ source off.
-            # disconnect_source() (triggered by the ActionEvent kick_out) is the
-            # only other code path that drops the TCP connection, but that event
-            # can be lost when an update_schedule message arrives simultaneously
-            # and clears the deque.  Without this kick the encoder stays connected
-            # past the show end and keeps streaming until manually disconnected.
-            if status == "off" and sourcename in ("master_dj", "live_dj"):
-                try:
-                    self.liq_client.harbor_kick(sourcename)
-                except OSError:
-                    pass
         except OSError as exception:
             logger.exception(exception)
 

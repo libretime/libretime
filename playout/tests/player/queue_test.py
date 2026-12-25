@@ -40,6 +40,35 @@ def test_pending_kick_survives_schedule_refresh():
     assert played.wait(8), "kick_out was dropped by the refresh and never played"
 
 
+def test_past_due_kick_fired_immediately_on_refresh():
+    """A kick_out that became due at the exact moment a schedule refresh
+    arrives must be fired immediately, not silently dropped by the
+    item.start > now guard (#3254)."""
+    played = Event()
+
+    liq = MagicMock()
+    liq.play.side_effect = lambda item: (
+        played.set() if getattr(item, "event_type", "") == "kick_out" else None
+    )
+
+    now = datetime.utcnow()
+    kick = ActionEvent(
+        type=EventKind.ACTION,
+        event_type="kick_out",
+        start=now + timedelta(milliseconds=300),
+        end=now + timedelta(milliseconds=300),
+    )
+
+    queue = Queue()
+    queue.put({"kick1": kick})
+    PypoLiqQueue(queue, liq).start()
+
+    sleep(0.6)  # wait until kick_out start time is in the past
+    queue.put({})  # refresh arrives with kick_out already past-due
+
+    assert played.wait(3), "past-due kick_out was silently dropped by the refresh"
+
+
 def test_pending_kick_deduplicated_when_refresh_has_it():
     """When the refresh regenerates the same kick (active-instance query),
     the preserved copy must not double it."""
