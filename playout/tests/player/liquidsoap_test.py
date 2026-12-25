@@ -81,5 +81,3 @@ def test_disconnect_source_kicks_harbor_too():
 
     liq_client.source_switch_status.assert_called_once_with("live_dj", False)
     liq_client.harbor_kick.assert_called_once_with("live_dj")
-
-

@@ -77,7 +77,9 @@ class PypoLiqQueue(Thread):
                         and item.start <= now
                         and item.start not in new_action_starts
                     ):
-                        logger.info("Firing past-due action event immediately: %s", item)
+                        logger.info(
+                            "Firing past-due action event immediately: %s", item
+                        )
                         self.liquidsoap.play(item)
 
                 preserved = [
