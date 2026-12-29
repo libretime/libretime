@@ -106,6 +106,7 @@ services:
     ports:
       - 8080:8080
     depends_on:
+      - api
       - legacy
     volumes:
       - libretime_storage:/srv/libretime:ro
