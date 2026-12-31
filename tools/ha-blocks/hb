@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# hb — ha-blocks orchestrator: twin play-blocks over stock LibreTime compose.
+#
+#   hb up [--src-a PATH] [--src-b PATH]   bring up core + twin blocks
+#                                         (PATH = a playout/ dir whose code
+#                                          replaces that block's site-packages)
+#   hb down | status | ps | logs [svc] | doctor
+#   hb drill takeover|dual-feed|stale-light|sound-parity|bookkeeping
+#   hb tone [port]                        push test tone into a harbor
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+HB=tools/ha-blocks
+export COMPOSE_PROJECT_NAME=hablocks
+export LIBRETIME_CONFIG_FILEPATH="$PWD/$HB/configs/block-a.yml"
+CF=(-f docker-compose.yml -f "$HB/compose.twins.yml")
+export ICECAST_SOURCE_PASSWORD=${ICECAST_SOURCE_PASSWORD:-hackme}
+export ICECAST_ADMIN_PASSWORD=${ICECAST_ADMIN_PASSWORD:-hackme}
+
+doctor() {
+  local ok=0 pt
+  docker info >/dev/null 2>&1 || { echo "FAIL  docker daemon not reachable"; ok=1; }
+  docker compose version >/dev/null 2>&1 || { echo "FAIL  docker compose v2 plugin missing"; ok=1; }
+  for c in curl python3 ffmpeg timeout; do
+    command -v "$c" >/dev/null 2>&1 || { echo "FAIL  missing dependency: $c"; ok=1; }
+  done
+  # twin stack port window (see compose.twins.yml) - exempt when OUR
+  # stack already runs (re-up with new --src patches must not self-block)
+  if docker ps --filter name=hablocks- --quiet | grep -q .; then
+    echo "note: a hablocks stack is already running - port window check skipped"
+    return 0
+  fi
+  for pt in 18100 18101 18102 18103 18104 18180; do
+    ! timeout 1 bash -c "echo >/dev/tcp/127.0.0.1/$pt" 2>/dev/null || {
+      echo "FAIL  host port $pt busy (find it: ss -ltnp | grep :$pt)"; ok=1; }
+  done
+  [ "$ok" = 0 ] && echo "ok: docker, compose v2, deps, ports 18100-18104/18180 free"
+  return "$ok"
+}
+
+up() {
+  doctor
+  python3 "$HB/mkconfigs.py"
+  local files=("${CF[@]}")
+  mkdir -p "$HB/assets"
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --src-a) [ -d "$2/playout" ] || { echo "--src-a needs a LibreTime checkout (dir with playout/): $2"; exit 1; }; SRC_A="$(cd "$2" && pwd)"; export SRC_A; files+=(-f "$HB/variants/patch-a.yml"); shift 2;;
+      --src-b) [ -d "$2/playout" ] || { echo "--src-b needs a LibreTime checkout (dir with playout/): $2"; exit 1; }; SRC_B="$(cd "$2" && pwd)"; export SRC_B; files+=(-f "$HB/variants/patch-b.yml"); shift 2;;
+      *) echo "unknown: $1"; exit 1;;
+    esac
+  done
+  docker compose "${files[@]}" up -d 2>&1 | tail -2
+  echo "waiting for api..."
+  for _ in $(seq 1 60); do
+    sleep 3
+    docker exec hablocks-api-1 libretime-api migrate --noinput >/dev/null 2>&1 && break
+  done
+  docker exec -e DJANGO_SUPERUSER_EMAIL=admin@hablocks.local \
+    -e DJANGO_SUPERUSER_USERNAME=admin -e DJANGO_SUPERUSER_PASSWORD=libretime \
+    hablocks-api-1 libretime-api createsuperuser --noinput 2>/dev/null || true
+  docker restart hablocks-nginx-1 >/dev/null   # upstream DNS settled
+  echo "seeding harbor auth + gate prefs (fresh DBs lack them)..."
+  docker exec hablocks-postgres-1 psql -U libretime -d libretime -c \
+    "DELETE FROM cc_pref WHERE keystr IN ('live_stream_master_username','live_stream_master_password','auto_switch','auto_transition');
+     INSERT INTO cc_pref (keystr,valstr) VALUES ('live_stream_master_username','main'),('live_stream_master_password','main'),('auto_switch','1'),('auto_transition','1');" >/dev/null
+  echo "waiting for both block mounts..."
+  for m in backup.mp3 main.mp3; do
+    for _ in $(seq 1 40); do
+      c=$(curl -s -m 2 -o /dev/null -w "%{http_code}" "http://localhost:18100/$m")
+      [ "$c" = "200" ] && break; sleep 3
+    done
+    echo "  /$m -> $c"
+  done
+  echo "twins up.  A: harbor 18101/18102 mount /main.mp3 | B: harbor 18103/18104 mount /backup.mp3"
+}
+
+case "${1:-}" in
+  up) shift; up "$@";;
+  down) shift; docker compose "${CF[@]}" down -v "$@";;
+  ps) docker ps --format '{{.Names}}\t{{.Status}}' | grep hablocks;;
+  status)
+    echo "-- mounts:"; for m in main.mp3 backup.mp3; do
+      printf "  /%-12s %s\n" "$m" "$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://localhost:18100/$m)"; done
+    st=$(curl -s -m 3 -H 'Authorization: Api-Key hablock…0000' http://localhost:18180/api/v2/stream/state || true)
+    trimmed=${st#"${st%%[![:space:]]*}"}
+    if [ "${trimmed:0:1}" = "<" ]; then
+      echo "  state: API returned HTML error - key not provisioned in this DB"
+      echo "         (known upstream bug: unprovisioned key must 401, not 500)"
+    else
+      echo "-- state: ${st:0:200}"
+    fi
+    echo "-- history rows: $(docker exec hablocks-postgres-1 psql -U libretime -d libretime -t -c 'select count(*) from cc_playout_history;' 2>/dev/null | tr -d ' ')";;
+  logs) shift; docker compose "${CF[@]}" logs --tail 40 "$@";;
+  tone) shift; python3 -c "
+import sys; sys.path.insert(0,'$HB'); import measure, time
+p = measure.push_harbor(${1:-18101}, seconds=3600)
+print('tone pushing into harbor port', ${1:-18101}, '(pid', p.pid, ')')";;
+  drill) shift; python3 "$HB/drills/$1.py";;
+  doctor) doctor;;
+  *) grep -E "^#   hb" "$0" | sed 's/^#  //'; esac

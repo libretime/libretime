@@ -1,0 +1,13 @@
+# Block A (+ core api) run code from $SRC_A (a LibreTime worktree root).
+# API is shared core: patching it also proves the rollout-order contract —
+# patched API + unpatched block B = compatible (extra fields ignored).
+services:
+  api:
+    volumes:
+      - ${SRC_A:?}/api/libretime_api:/src/libretime_api:ro
+  playout:
+    volumes:
+      - ${SRC_A:?}/playout/libretime_playout:/usr/local/lib/python3.11/site-packages/libretime_playout:ro
+  liquidsoap:
+    volumes:
+      - ${SRC_A:?}/playout/libretime_playout:/usr/local/lib/python3.11/site-packages/libretime_playout:ro
