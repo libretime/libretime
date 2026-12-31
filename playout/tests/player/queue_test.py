@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 from queue import Queue
 from threading import Event
 from time import sleep, time
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 from libretime_playout.player.events import ActionEvent, EventKind
 from libretime_playout.player.queue import PypoLiqQueue
@@ -38,6 +38,42 @@ def test_pending_kick_survives_schedule_refresh():
     queue.put({})  # refresh WITHOUT the kick - the bug scenario
 
     assert played.wait(8), "kick_out was dropped by the refresh and never played"
+
+
+def test_past_due_kick_fired_immediately_on_refresh():
+    """A kick_out that became due at the exact moment a schedule refresh
+    arrives must be fired immediately, not silently dropped by the
+    item.start > now guard (#3254).
+
+    Uses a time mock so the refresh processing sees kick_out as past-due
+    without relying on real-time races.
+    """
+    played = Event()
+
+    liq = MagicMock()
+    liq.play.side_effect = lambda item: (
+        played.set() if getattr(item, "event_type", "") == "kick_out" else None
+    )
+
+    real_now = datetime.utcnow()
+    kick_start = real_now + timedelta(seconds=10)
+    kick = ActionEvent(
+        type=EventKind.ACTION,
+        event_type="kick_out",
+        start=kick_start,
+        end=kick_start,
+    )
+
+    q = Queue()
+    q.put({"kick1": kick})
+    PypoLiqQueue(q, liq).start()
+    sleep(0.3)  # let first schedule land in the deque; thread now waits ~10 s
+
+    # Advance mocked time past kick_start so the refresh sees it as past-due.
+    with patch("libretime_playout.player.queue.datetime") as mock_dt:
+        mock_dt.utcnow.return_value = kick_start + timedelta(seconds=1)
+        q.put({})  # refresh WITHOUT the kick - kick is now past-due
+        assert played.wait(3), "past-due kick_out was silently dropped by the refresh"
 
 
 def test_pending_kick_deduplicated_when_refresh_has_it():

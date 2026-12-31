@@ -26,7 +26,7 @@ class PypoLiqQueue(Thread):
         self.queue = future_queue
         self.liquidsoap = liquidsoap
 
-    def main(self) -> None:
+    def main(self) -> None:  # pylint: disable=too-many-branches
         time_until_next_play = None
         schedule_deque: deque[AnyEvent] = deque()
         media_schedule = None
@@ -57,15 +57,31 @@ class PypoLiqQueue(Thread):
             else:
                 logger.info("New schedule received")
 
-                # Preserve pending future ActionEvents (e.g. kick_out) that are
-                # not represented in the incoming schedule. A pure-live show has
-                # no cc_schedule rows so its kick_out is never rebuilt on refresh.
+                # Preserve pending ActionEvents (e.g. kick_out) that are not
+                # represented in the incoming schedule. A pure-live show has no
+                # cc_schedule rows so its kick_out is never rebuilt on refresh.
                 now = datetime.utcnow()
                 new_action_starts = {
                     item.start
                     for item in media_schedule.values()
                     if isinstance(item, ActionEvent)
                 }
+
+                # Fire any ActionEvents that became due at the same instant this
+                # schedule update arrived.  Without this, a kick_out whose start
+                # time equals `now` is silently dropped by the item.start > now
+                # guard below, leaving the encoder connected indefinitely.
+                for item in schedule_deque:
+                    if (
+                        isinstance(item, ActionEvent)
+                        and item.start <= now
+                        and item.start not in new_action_starts
+                    ):
+                        logger.info(
+                            "Firing past-due action event immediately: %s", item
+                        )
+                        self.liquidsoap.play(item)
+
                 preserved = [
                     item
                     for item in schedule_deque
