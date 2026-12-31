@@ -200,7 +200,7 @@ ENV LIBRETIME_VERSION=$LIBRETIME_VERSION
 #======================================================================================#
 # Legacy                                                                               #
 #======================================================================================#
-FROM php:8.2-fpm AS libretime-legacy
+FROM debian:bookworm-slim AS libretime-legacy
 
 ENV LIBRETIME_CONFIG_FILEPATH=/etc/libretime/config.yml
 ENV LIBRETIME_LOG_FILEPATH=php://stderr
@@ -210,6 +210,8 @@ ARG USER=libretime
 ARG UID=1000
 ARG GID=1000
 
+ENV PHP_INI_DIR=/etc/php/8.2/fpm
+
 RUN set -eux \
     && adduser --disabled-password --uid=$UID --gecos '' --no-create-home ${USER} \
     && install --directory --owner=${USER} /etc/libretime /srv/libretime
@@ -217,43 +219,32 @@ RUN set -eux \
 RUN set -eux \
     && DEBIAN_FRONTEND=noninteractive apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    composer \
     gettext \
-    libcurl4-openssl-dev \
-    libfreetype6-dev \
-    libjpeg62-turbo-dev \
-    libonig-dev \
-    libpng-dev \
-    libpq-dev \
-    libxml2-dev \
-    libyaml-dev \
-    libzip-dev \
     locales \
+    make \
+    php8.2-apcu \
+    php8.2-bcmath \
+    php8.2-curl \
+    php8.2-fpm \
+    php8.2-gd \
+    php8.2-mbstring \
+    php8.2-opcache \
+    php8.2-pgsql \
+    php8.2-sockets \
+    php8.2-xml \
+    php8.2-yaml \
+    php-php-gettext \
     unzip \
-    zlib1g-dev \
     && rm -rf /var/lib/apt/lists/* \
-    && pecl install apcu yaml \
-    && docker-php-ext-enable apcu yaml \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j$(nproc) \
-    bcmath \
-    curl \
-    exif \
-    gd \
-    gettext \
-    mbstring \
-    opcache \
-    pdo_pgsql \
-    pgsql \
-    sockets \
-    xml
+    && rm -rf /var/www/html "$PHP_INI_DIR/pool.d" \
+    && mkdir -p /var/www/html
 
 COPY legacy/locale/locale.gen /etc/locale.gen
 RUN locale-gen
 
-RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+COPY docker/php-fpm.conf $PHP_INI_DIR/php-fpm.conf
 COPY "legacy/install/php/libretime-legacy.ini" "$PHP_INI_DIR/conf.d/"
-
-COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 
 WORKDIR /var/www/html
 
@@ -263,10 +254,13 @@ RUN composer --no-cache install --no-progress --no-interaction --no-dev --no-aut
 COPY legacy .
 RUN set -eux \
     && make locale-build \
-    && composer --no-cache dump-autoload --no-interaction --no-dev
+    && composer --no-cache dump-autoload --no-interaction --no-dev \
+    && make build
 
 # Run
+
 USER ${UID}:${GID}
+CMD ["/usr/sbin/php-fpm8.2", "--nodaemonize", "--fpm-config", "/etc/php/8.2/fpm/php-fpm.conf"]
 
 ARG LIBRETIME_VERSION
 ENV LIBRETIME_VERSION=$LIBRETIME_VERSION
